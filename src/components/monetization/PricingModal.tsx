@@ -253,18 +253,7 @@ export default function PricingModal({
                   <span>{t("account.payCard")}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedPayment("pix")}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    selectedPayment === "pix"
-                      ? "bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/40"
-                      : "bg-dark-card text-dark-muted border border-dark-border"
-                  }`}
-                >
-                  <QrCode className="w-3.5 h-3.5" />
-                  <span>{t("account.payPix")}</span>
-                </button>
+                {/* PIX hidden until a real PIX flow exists */}
               </div>
 
               <button

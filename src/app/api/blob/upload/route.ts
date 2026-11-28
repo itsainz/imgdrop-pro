@@ -65,7 +65,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             "image/x-icon",
             "image/bmp",
           ],
-          maximumSizeInBytes: 50 * 1024 * 1024, // 50MB
+          maximumSizeInBytes: 32 * 1024 * 1024, // 32MB (same as /api/upload)
           tokenPayload: JSON.stringify({ pathname }),
         };
       },
