@@ -15,6 +15,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { upgradeUserToPro, getCurrentUser } from "@/lib/userStore";
+import { useT } from "@/i18n/client";
 
 interface Props {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export default function PricingModal({
   onUpgradeSuccess,
   onOpenAuth,
 }: Props) {
+  const { t } = useT();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [selectedPayment, setSelectedPayment] = useState<"pix" | "card">("card");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -69,11 +71,11 @@ export default function PricingModal({
         setErrorMessage(data.error);
         setShowDevFallback(true);
       } else {
-        setErrorMessage(data.error || "Erro ao iniciar sessão de pagamento.");
+        setErrorMessage(data.error || t("account.errCheckout"));
       }
     } catch (err: any) {
       console.error("Checkout error:", err);
-      setErrorMessage("Não foi possível conectar ao gateway de pagamentos.");
+      setErrorMessage(t("account.errGateway"));
       setShowDevFallback(true);
     } finally {
       setIsProcessing(false);
@@ -108,10 +110,10 @@ export default function PricingModal({
             <span>ImgDrop PRO</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-dark-text tracking-tight">
-            Desbloqueie Todo o Poder de Hospedagem
+            {t("account.pricingTitle")}
           </h2>
           <p className="text-xs sm:text-sm text-dark-muted mt-1.5 max-w-md">
-            Hospedagem permanente sem limites de expiração, arquivos de até 50MB e domínio próprio para criadores e empresas.
+            {t("account.pricingSub")}
           </p>
 
           {/* Billing Switcher */}
@@ -125,7 +127,7 @@ export default function PricingModal({
                   : "text-dark-muted hover:text-dark-text"
               }`}
             >
-              Mensal
+              {t("account.monthly")}
             </button>
             <button
               type="button"
@@ -136,9 +138,9 @@ export default function PricingModal({
                   : "text-dark-muted hover:text-dark-text"
               }`}
             >
-              <span>Anual</span>
+              <span>{t("account.yearly")}</span>
               <span className="bg-brand-emerald/20 text-brand-emerald text-[10px] px-1.5 py-0.2 rounded-full font-bold">
-                2 Meses Grátis
+                {t("account.yearlyBadge")}
               </span>
             </button>
           </div>
@@ -149,82 +151,82 @@ export default function PricingModal({
           {/* Free Card */}
           <div className="rounded-2xl border border-dark-border p-5 bg-dark-surface/40 flex flex-col justify-between gap-4">
             <div>
-              <h3 className="text-sm font-semibold text-dark-text">Plano Grátis</h3>
+              <h3 className="text-sm font-semibold text-dark-text">{t("account.freePlan")}</h3>
               <div className="mt-2 text-2xl font-bold text-dark-text">
-                R$ 0 <span className="text-xs text-dark-muted font-normal">/ para sempre</span>
+                R$ 0 <span className="text-xs text-dark-muted font-normal">{t("account.forever")}</span>
               </div>
               <p className="text-[11px] text-dark-muted mt-1">
-                Ideal para uploads ocasionais e compartilhamento rápido.
+                {t("account.freeDesc")}
               </p>
 
               <ul className="mt-4 space-y-2 text-xs text-dark-muted">
                 <li className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Até 5MB por arquivo</span>
+                  <span>{t("account.free1")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Links diretos, MD, HTML, QR</span>
+                  <span>{t("account.free2")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Limpeza automática de EXIF</span>
+                  <span>{t("account.free3")}</span>
                 </li>
                 <li className="flex items-center gap-2 text-dark-dimmed line-through">
-                  <span>Domínio personalizado</span>
+                  <span>{t("account.free4")}</span>
                 </li>
                 <li className="flex items-center gap-2 text-dark-dimmed line-through">
-                  <span>Proteção por senha nos links</span>
+                  <span>{t("account.free5")}</span>
                 </li>
               </ul>
             </div>
 
             <div className="text-center py-2 text-xs text-dark-dimmed font-medium">
-              {currentUser?.plan === "pro" ? "Plano Anterior" : "Plano Atual"}
+              {currentUser?.plan === "pro" ? t("account.previousPlan") : t("account.currentPlan")}
             </div>
           </div>
 
           {/* Pro Card */}
           <div className="rounded-2xl border-2 border-brand-emerald p-5 bg-dark-surface/90 flex flex-col justify-between gap-4 relative shadow-xl shadow-brand-emerald/10">
             <div className="absolute -top-3 right-4 bg-brand-emerald text-dark-bg text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">
-              Mais Popular
+              {t("account.popular")}
             </div>
 
             <div>
               <h3 className="text-sm font-bold text-dark-text flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-brand-emerald" />
-                Plano PRO
+                {t("account.proPlan")}
               </h3>
               <div className="mt-2 text-2xl font-extrabold text-dark-text flex items-baseline gap-1">
                 {billingCycle === "monthly" ? "R$ 19,90" : "R$ 16,50"}
-                <span className="text-xs text-dark-muted font-normal">/ mês</span>
+                <span className="text-xs text-dark-muted font-normal">{t("account.perMonth")}</span>
               </div>
               <p className="text-[11px] text-dark-muted mt-1">
                 {billingCycle === "yearly"
-                  ? "Cobrado anualmente (R$ 199,00)"
-                  : "Cancele a qualquer momento"}
+                  ? t("account.yearlyBilled")
+                  : t("account.cancelAnytime")}
               </p>
 
               <ul className="mt-4 space-y-2 text-xs text-dark-text">
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Até 50MB por imagem (4K e RAW)</span>
+                  <span>{t("account.pro1")}</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Armazenamento permanente vitalício</span>
+                  <span>{t("account.pro2")}</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Domínio personalizado (i.seusite.com)</span>
+                  <span>{t("account.pro3")}</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Links protegidos por senha</span>
+                  <span>{t("account.pro4")}</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>API com 50.000 chamadas/mês</span>
+                  <span>{t("account.pro5")}</span>
                 </li>
               </ul>
             </div>
@@ -249,7 +251,7 @@ export default function PricingModal({
                   }`}
                 >
                   <CreditCard className="w-3.5 h-3.5" />
-                  <span>Cartão & Apple/Google Pay</span>
+                  <span>{t("account.payCard")}</span>
                 </button>
 
                 <button
@@ -262,7 +264,7 @@ export default function PricingModal({
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
-                  <span>PIX Instantâneo</span>
+                  <span>{t("account.payPix")}</span>
                 </button>
               </div>
 
@@ -273,10 +275,10 @@ export default function PricingModal({
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-emerald to-emerald-500 hover:from-brand-emeraldLight hover:to-emerald-400 text-dark-bg font-bold text-xs transition-all shadow-lg shadow-brand-emerald/20 hover:shadow-brand-emerald/40 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isProcessing ? (
-                  <span>Conectando ao Checkout Seguro...</span>
+                  <span>{t("account.connecting")}</span>
                 ) : (
                   <>
-                    <span>Ir para Checkout Seguro</span>
+                    <span>{t("account.goCheckout")}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
@@ -289,7 +291,7 @@ export default function PricingModal({
                   onClick={handleSimulatedUpgrade}
                   className="w-full py-1.5 rounded-xl bg-dark-card hover:bg-dark-surface border border-dark-border text-dark-muted hover:text-dark-text text-[11px] font-medium transition-all"
                 >
-                  ⚡ Ativar PRO em Modo Demonstração (Sem Chaves)
+                  {t("account.demoPro")}
                 </button>
               )}
             </div>
@@ -299,7 +301,7 @@ export default function PricingModal({
         {/* Security pledge */}
         <div className="flex items-center justify-center gap-2 text-[11px] text-dark-dimmed">
           <Lock className="w-3.5 h-3.5 text-brand-emerald" />
-          <span>Checkout criptografado com certificação PCI-DSS Level 1 via Stripe</span>
+          <span>{t("account.pciNote")}</span>
         </div>
       </div>
     </div>

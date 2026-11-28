@@ -6,6 +6,8 @@ import { Link2, History, Sparkles, Code2, Layers, User, Zap } from "lucide-react
 import { getLocalHistory } from "@/lib/historyStore";
 import { getCurrentUser, syncSupabaseSession } from "@/lib/userStore";
 import { UserAccount } from "@/types";
+import { useT } from "@/i18n/client";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 
 interface Props {
   activeTab: "upload" | "tools" | "api" | "history";
@@ -24,6 +26,7 @@ export default function Header({
   onOpenProfile,
   onOpenPricing,
 }: Props) {
+  const { t } = useT();
   const [historyCount, setHistoryCount] = useState<number>(0);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
 
@@ -69,7 +72,7 @@ export default function Header({
               </span>
             </div>
             <span className="text-[10px] text-dark-dimmed hidden sm:block">
-              Hospedagem & Conversor de Imagens
+              {t("header.tagline")}
             </span>
           </div>
         </Link>
@@ -86,7 +89,7 @@ export default function Header({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Upload & Link</span>
+            <span>{t("header.tabUpload")}</span>
           </button>
 
           <button
@@ -99,7 +102,7 @@ export default function Header({
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Otimizador & Ferramentas</span>
+            <span>{t("header.tabTools")}</span>
           </button>
 
           <button
@@ -112,12 +115,13 @@ export default function Header({
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>API & cURL</span>
+            <span>{t("header.tabApi")}</span>
           </button>
         </nav>
 
         {/* Right Actions: Pricing, History, Auth */}
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageToggle />
           {/* Pricing Upgrade Button */}
           <button
             type="button"
@@ -125,7 +129,7 @@ export default function Header({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-brand-emerald/15 to-brand-cyan/15 hover:from-brand-emerald/25 hover:to-brand-cyan/25 border border-brand-emerald/30 text-brand-emerald transition-all shadow-sm"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
-            <span className="hidden sm:inline">Planos Pro</span>
+            <span className="hidden sm:inline">{t("header.plans")}</span>
           </button>
 
           {/* History Button */}
@@ -133,10 +137,10 @@ export default function Header({
             type="button"
             onClick={onOpenHistory}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-dark-surface hover:bg-dark-card border border-dark-border text-dark-text hover:border-dark-borderSubtle transition-all shadow-sm"
-            title="Ver histórico de uploads"
+            title={t("header.historyTitle")}
           >
             <History className="w-3.5 h-3.5 text-brand-cyan" />
-            <span className="hidden sm:inline">Histórico</span>
+            <span className="hidden sm:inline">{t("header.history")}</span>
             {historyCount > 0 && (
               <span className="bg-brand-emerald/20 text-brand-emerald font-semibold text-[10px] px-1.5 py-0.2 rounded-full border border-brand-emerald/30">
                 {historyCount}
@@ -170,7 +174,7 @@ export default function Header({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dark-surface hover:bg-dark-card border border-dark-border text-xs font-medium text-dark-text transition-all"
             >
               <User className="w-3.5 h-3.5 text-dark-muted" />
-              <span>Entrar</span>
+              <span>{t("header.signIn")}</span>
             </button>
           )}
         </div>

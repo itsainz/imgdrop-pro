@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { saveUserSession, mapSupabaseToUserAccount } from "@/lib/userStore";
+import { useT } from "@/i18n/client";
 
 interface Props {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const { t } = useT();
 
   if (!isOpen) return null;
 
@@ -60,7 +62,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
 
     if (!supabase) {
       setErrorMessage(
-        "Supabase não configurado no painel da Vercel. Você pode usar o botão abaixo para testar em Modo Demonstração."
+        t("account.authErrNoSupa")
       );
       return;
     }
@@ -82,7 +84,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
       }
     } catch (err: any) {
       console.error("OAuth error:", err);
-      setErrorMessage(err?.message || "Erro ao iniciar autenticação.");
+      setErrorMessage(err?.message || t("account.authErrOauth"));
       setIsSubmitting(false);
     }
   };
@@ -94,7 +96,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
 
     if (!supabase) {
       if (!email.trim()) {
-        setErrorMessage("Informe seu e-mail para prosseguir.");
+        setErrorMessage(t("account.authErrEmail"));
         return;
       }
       handleDemoLogin();
@@ -102,7 +104,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
     }
 
     if (!email.trim() || !password.trim()) {
-      setErrorMessage("Preencha e-mail e senha.");
+      setErrorMessage(t("account.authErrFields"));
       return;
     }
 
@@ -128,9 +130,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
           onLoginSuccess();
           onClose();
         } else {
-          setSuccessMessage(
-            "Conta criada! Verifique seu e-mail para confirmar seu cadastro e entrar."
-          );
+          setSuccessMessage(t("account.authCreated"));
         }
       } else {
         // Sign in
@@ -156,7 +156,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
       }
     } catch (err: any) {
       console.error("Auth error:", err);
-      setErrorMessage(err?.message || "Falha na autenticação.");
+      setErrorMessage(err?.message || t("account.authErrFail"));
     } finally {
       setIsSubmitting(false);
     }
@@ -168,7 +168,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
     setSuccessMessage(null);
 
     if (!supabase) {
-      setErrorMessage("Supabase não configurado.");
+      setErrorMessage(t("account.authErrNoSupaShort"));
       return;
     }
 
@@ -186,11 +186,9 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
 
       if (error) throw error;
 
-      setSuccessMessage(
-        "Link de acesso enviado! Verifique sua caixa de entrada para entrar com 1 clique."
-      );
+      setSuccessMessage(t("account.authMagicSent"));
     } catch (err: any) {
-      setErrorMessage(err?.message || "Erro ao enviar magic link.");
+      setErrorMessage(err?.message || t("account.authErrMagic"));
     } finally {
       setIsSubmitting(false);
     }
@@ -212,10 +210,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
             <Sparkles className="w-6 h-6 stroke-[2.5]" />
           </div>
           <h3 className="text-xl font-bold text-dark-text tracking-tight">
-            {tab === "signup" ? "Criar Conta Real" : "Entrar na sua Conta"}
+            {tab === "signup" ? t("account.authSignupTitle") : t("account.authSignInTitle")}
           </h3>
           <p className="text-xs text-dark-muted mt-1 max-w-xs">
-            Gerencie suas imagens na nuvem e acesse sua chave de API REST pessoal.
+            {t("account.authSub")}
           </p>
         </div>
 
@@ -224,11 +222,11 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
           <div className="p-3 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/30 text-xs text-brand-cyan flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Supabase Auth Pronto para Conectar</p>
+              <p className="font-semibold">{t("account.authSupaTitle")}</p>
               <p className="text-[11px] text-dark-muted mt-0.5">
-                Para ativar logins reais via Google, GitHub e E-mail, adicione as chaves{" "}
+                {t("account.authSupaText")}{" "}
                 <code className="text-brand-cyan">NEXT_PUBLIC_SUPABASE_URL</code> e{" "}
-                <code className="text-brand-cyan">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> nas Environment Variables da Vercel.
+                <code className="text-brand-cyan">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> {t("account.authSupaText2")}
               </p>
             </div>
           </div>
@@ -260,7 +258,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span>Continuar com Google</span>
+            <span>{t("account.authGoogle")}</span>
           </button>
 
           <button
@@ -272,13 +270,13 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
               <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
             </svg>
-            <span>Continuar com GitHub</span>
+            <span>{t("account.authGithub")}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="flex-1 h-px bg-dark-border" />
-          <span className="text-[10px] text-dark-muted uppercase font-mono">ou por e-mail</span>
+          <span className="text-[10px] text-dark-muted uppercase font-mono">{t("account.authOr")}</span>
           <div className="flex-1 h-px bg-dark-border" />
         </div>
 
@@ -297,7 +295,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
                 : "text-dark-muted hover:text-dark-text"
             }`}
           >
-            Entrar
+            {t("account.authTabSignin")}
           </button>
           <button
             type="button"
@@ -312,7 +310,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
                 : "text-dark-muted hover:text-dark-text"
             }`}
           >
-            Cadastrar
+            {t("account.authTabSignup")}
           </button>
           <button
             type="button"
@@ -327,7 +325,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
                 : "text-dark-muted hover:text-dark-text"
             }`}
           >
-            Link Mágico
+            {t("account.authTabMagic")}
           </button>
         </div>
 
@@ -341,7 +339,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
                 onClick={handleDemoLogin}
                 className="self-start text-[11px] underline text-brand-emerald hover:text-brand-emeraldLight font-semibold"
               >
-                Clique aqui para entrar em Modo Demonstração (Sem Supabase) →
+                {t("account.authDemoLink")}
               </button>
             )}
           </div>
@@ -358,7 +356,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
           <form onSubmit={handleMagicLink} className="flex flex-col gap-3">
             <input
               type="email"
-              placeholder="seuemail@exemplo.com"
+              placeholder={t("account.authEmailPh")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -369,7 +367,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
               disabled={isSubmitting || !email.trim()}
               className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand-emerald hover:bg-brand-emeraldLight disabled:opacity-50 text-dark-bg text-xs font-semibold transition-all shadow-md mt-1"
             >
-              <span>{isSubmitting ? "Enviando..." : "Receber Link de Acesso"}</span>
+              <span>{isSubmitting ? t("account.authSending") : t("account.authReceiveLink")}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </form>
@@ -378,7 +376,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
             {tab === "signup" && (
               <input
                 type="text"
-                placeholder="Seu Nome Completo"
+                placeholder={t("account.authName")}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full bg-dark-surface border border-dark-border rounded-xl px-3.5 py-2 text-xs text-dark-text placeholder:text-dark-dimmed focus:outline-none focus:border-brand-emerald"
@@ -387,7 +385,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
 
             <input
               type="email"
-              placeholder="seuemail@exemplo.com"
+              placeholder={t("account.authEmailPh")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -396,7 +394,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
 
             <input
               type="password"
-              placeholder="Sua Senha (mínimo 6 caracteres)"
+              placeholder={t("account.authPassPh")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -411,10 +409,10 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
             >
               <span>
                 {isSubmitting
-                  ? "Carregando..."
+                  ? t("account.authLoading")
                   : tab === "signup"
-                  ? "Criar Conta Segura"
-                  : "Entrar com Senha"}
+                  ? t("account.authCreateSecure")
+                  : t("account.authPassSignin")}
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -428,14 +426,14 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
             className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-dark-surface hover:bg-dark-hover border border-dark-border text-dark-text hover:text-brand-emerald text-xs font-semibold transition-all shadow-sm"
           >
             <Sparkles className="w-3.5 h-3.5 text-brand-emerald" />
-            <span>Entrar em Modo Demonstração / Teste</span>
+            <span>{t("account.authDemoBtn")}</span>
           </button>
         )}
 
         <div className="bg-dark-surface/60 border border-dark-border/40 rounded-xl p-2.5 flex items-center justify-between text-[11px] text-dark-muted">
           <span className="flex items-center gap-1.5">
             <CheckCircle className="w-3.5 h-3.5 text-brand-emerald" />
-            PostgreSQL & Criptografia Supabase
+            {t("account.authFooter1")}
           </span>
           <span className="font-mono text-brand-emerald">v2.0 Real Auth</span>
         </div>

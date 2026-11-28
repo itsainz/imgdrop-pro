@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { getT } from "@/i18n/server";
+import { LocaleProvider } from "@/i18n/client";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -20,27 +22,17 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getT();
+  return {
   metadataBase: new URL("https://imgdrop-pro.vercel.app"),
   title: {
-    default: "ImgDrop Pro - Hospedagem Rápida & Links Diretos",
+    default: t("meta.title"),
     template: "%s | ImgDrop Pro",
   },
   description:
-    "Hospedagem em nuvem de alta performance com geração de links diretos, Markdown, HTML, BBCode e QR Code. Sem anúncios, com remoção de metadados EXIF e suporte a uploads em lote.",
-  keywords: [
-    "ImgDrop Pro",
-    "ImgDrop",
-    "imagem para url",
-    "hospedar imagem",
-    "gerar link de imagem",
-    "upload de imagem direto",
-    "markdown image",
-    "html image",
-    "free image hosting",
-    "conversor de imagem",
-    "compressor de imagem webp",
-  ],
+    t("meta.description"),
+  keywords: t("meta.keywords").split("|"),
   authors: [{ name: "ImgDrop Pro" }],
   creator: "ImgDrop Pro",
   publisher: "ImgDrop Pro",
@@ -58,34 +50,35 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "pt_BR",
+    locale: locale === "en" ? "en_US" : "pt_BR",
     url: "https://imgdrop-pro.vercel.app",
     siteName: "ImgDrop Pro",
-    title: "ImgDrop Pro - Hospedagem Rápida & Links Diretos",
+    title: t("meta.title"),
     description:
-      "Arraste imagens e gere URLs diretas instantaneamente. Sem anúncios, com remoção de metadados EXIF e CDN de alta performance.",
+      t("meta.ogDescription"),
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ImgDrop Pro - Hospedagem Rápida & Links Diretos",
+        alt: t("meta.title"),
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ImgDrop Pro - Hospedagem Rápida & Links Diretos",
+    title: t("meta.title"),
     description:
-      "Arraste imagens e gere URLs diretas instantaneamente. Sem anúncios, com remoção de metadados EXIF e CDN de alta performance.",
+      t("meta.ogDescription"),
     images: ["/og-image.png"],
   },
   verification: {
     google: "aba5c6d8d6e30aad",
   },
 };
+}
 
-const jsonLd = {
+const buildJsonLd = (locale: string, description: string) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -94,9 +87,8 @@ const jsonLd = {
       "url": "https://imgdrop-pro.vercel.app",
       "name": "ImgDrop Pro",
       "alternateName": ["ImgDrop", "ImgDropPro"],
-      "description":
-        "Hospedagem em nuvem de alta performance com geração de links diretos, Markdown, HTML e BBCode.",
-      "inLanguage": "pt-BR",
+      "description": description,
+      "inLanguage": locale === "en" ? "en" : "pt-BR",
     },
     {
       "@type": "WebApplication",
@@ -112,15 +104,17 @@ const jsonLd = {
       },
     },
   ],
-};
+});
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { t, locale } = await getT();
+  const jsonLd = buildJsonLd(locale, t("meta.jsonLdDescription"));
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang={locale === "en" ? "en" : "pt-BR"} className="dark">
       <head>
         <script
           type="application/ld+json"
@@ -130,7 +124,7 @@ export default function RootLayout({
       <body
         className={`${jakarta.variable} ${jetbrains.variable} font-sans bg-dark-bg text-dark-text antialiased min-h-screen`}
       >
-        {children}
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>
   );

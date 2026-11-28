@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import { Code2, Copy, Check, Terminal, FileJson, Sparkles } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 export default function ApiDocs() {
+  const { t } = useT();
   const [activeLang, setActiveLang] = useState<"curl" | "js" | "python">("curl");
   const [copiedLang, setCopiedLang] = useState<string | null>(null);
   const [originUrl, setOriginUrl] = useState("https://imgdrop-pro.vercel.app");
@@ -107,13 +109,13 @@ print("Markdown:", result["markdown"])`;
       <div className="text-center flex flex-col items-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-emerald/10 border border-brand-emerald/20 text-brand-emerald text-xs font-mono mb-3">
           <Terminal className="w-3.5 h-3.5" />
-          <span>REST API v1 para Desenvolvedores</span>
+          <span>{t("misc.apiBadge")}</span>
         </div>
         <h2 className="text-2xl font-bold text-dark-text tracking-tight">
-          Integre o ImgDrop em seus Bots, Scripts e Apps
+          {t("misc.apiTitle")}
         </h2>
         <p className="text-sm text-dark-muted max-w-lg mt-2">
-          Envie imagens diretamente pelo terminal, automatize uploads em Discord bots, Discord webhooks, CI/CD pipelines ou formulários sem complicações.
+          {t("misc.apiText")}
         </p>
       </div>
 
@@ -165,12 +167,12 @@ print("Markdown:", result["markdown"])`;
             {copiedLang === activeLang ? (
               <>
                 <Check className="w-3.5 h-3.5 text-brand-emerald" />
-                <span className="text-brand-emerald font-semibold">Copiado!</span>
+                <span className="text-brand-emerald font-semibold">{t("upload.copied")}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copiar Código</span>
+                <span>{t("misc.apiCopyCode")}</span>
               </>
             )}
           </button>
@@ -187,7 +189,7 @@ print("Markdown:", result["markdown"])`;
         <div className="px-5 py-3.5 bg-dark-surface/90 border-b border-dark-border flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-semibold text-dark-text">
             <FileJson className="w-4 h-4 text-brand-cyan" />
-            <span>Exemplo de Resposta (JSON 200 OK)</span>
+            <span>{t("misc.apiRespTitle")}</span>
           </div>
 
           <button
@@ -200,7 +202,7 @@ print("Markdown:", result["markdown"])`;
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}
-            <span>Copiar JSON</span>
+            <span>{t("misc.apiCopyJson")}</span>
           </button>
         </div>
 

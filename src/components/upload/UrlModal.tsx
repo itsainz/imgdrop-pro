@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Link2, X, Loader2, AlertCircle } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface Props {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function UrlModal({ isOpen, onClose, onSubmit }: Props) {
+  const { t } = useT();
   const [url, setUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export default function UrlModal({ isOpen, onClose, onSubmit }: Props) {
       setUrl("");
       onClose();
     } catch (err: any) {
-      setError(err?.message || "Não foi possível carregar a imagem da URL.");
+      setError(err?.message || t("upload.urlError"));
     } finally {
       setIsLoading(false);
     }
@@ -50,9 +52,9 @@ export default function UrlModal({ isOpen, onClose, onSubmit }: Props) {
             <Link2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-dark-text">Importar por URL</h3>
+            <h3 className="text-base font-semibold text-dark-text">{t("upload.urlTitle")}</h3>
             <p className="text-xs text-dark-muted">
-              Cole o link de uma imagem da internet para hospedá-la aqui.
+              {t("upload.urlText")}
             </p>
           </div>
         </div>
@@ -84,7 +86,7 @@ export default function UrlModal({ isOpen, onClose, onSubmit }: Props) {
               disabled={isLoading}
               className="px-4 py-2 rounded-xl bg-dark-surface border border-dark-border hover:bg-dark-hover text-dark-text text-xs font-medium transition-colors"
             >
-              Cancelar
+              {t("upload.cancel")}
             </button>
             <button
               type="submit"
@@ -94,10 +96,10 @@ export default function UrlModal({ isOpen, onClose, onSubmit }: Props) {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Importando...</span>
+                  <span>{t("upload.importing")}</span>
                 </>
               ) : (
-                <span>Importar & Converter</span>
+                <span>{t("upload.importConvert")}</span>
               )}
             </button>
           </div>

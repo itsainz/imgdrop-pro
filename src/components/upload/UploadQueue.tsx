@@ -5,6 +5,7 @@ import { UploadQueueItem } from "@/types";
 import ResultCard from "./ResultCard";
 import { formatBytes, copyToClipboard } from "@/lib/utils";
 import { Check, Copy, Loader2, AlertCircle, Trash2, ListChecks } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface Props {
   queue: UploadQueueItem[];
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props) {
+  const { t } = useT();
   const [copiedBatch, setCopiedBatch] = useState<string | null>(null);
 
   if (queue.length === 0) return null;
@@ -47,12 +49,12 @@ export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props
         <div className="flex items-center gap-2">
           <ListChecks className="w-4 h-4 text-brand-emerald" />
           <span className="text-xs font-semibold text-dark-text">
-            {successfulItems.length} de {queue.length} imagens processadas
+            {t("upload.queueCount", { done: successfulItems.length, total: queue.length })}
           </span>
           {isUploadingAny && (
             <span className="flex items-center gap-1.5 text-xs text-brand-cyan">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Enviando...</span>
+              <span>{t("upload.sending")}</span>
             </span>
           )}
         </div>
@@ -71,12 +73,12 @@ export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props
               {copiedBatch === "links" ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Todos Copiados!</span>
+                  <span>{t("upload.allCopied")}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-brand-emerald" />
-                  <span>Copiar Todos os Links</span>
+                  <span>{t("upload.copyAllLinks")}</span>
                 </>
               )}
             </button>
@@ -93,12 +95,12 @@ export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props
               {copiedBatch === "md" ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Markdown Copiado!</span>
+                  <span>{t("upload.mdCopied")}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-brand-cyan" />
-                  <span>Copiar Todos (Markdown)</span>
+                  <span>{t("upload.copyAllMd")}</span>
                 </>
               )}
             </button>
@@ -107,7 +109,7 @@ export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props
               type="button"
               onClick={onClearQueue}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-dark-muted hover:text-brand-rose transition-colors"
-              title="Limpar lista"
+              title={t("upload.clearList")}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -155,14 +157,14 @@ export default function UploadQueue({ queue, onClearQueue, onDeleteItem }: Props
               {item.status === "uploading" && (
                 <div className="flex items-center gap-2 text-xs text-brand-emerald">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-xs font-mono">Processando...</span>
+                  <span className="text-xs font-mono">{t("upload.processing")}</span>
                 </div>
               )}
 
               {item.status === "error" && (
                 <div className="flex items-center gap-1.5 text-xs text-brand-rose">
                   <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span className="text-xs">{item.errorMessage || "Erro no envio"}</span>
+                  <span className="text-xs">{item.errorMessage || t("upload.sendError")}</span>
                 </div>
               )}
             </div>

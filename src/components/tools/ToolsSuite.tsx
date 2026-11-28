@@ -29,8 +29,10 @@ import {
   Camera,
   Share2,
 } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 export default function ToolsSuite() {
+  const { t } = useT();
   const [activeSubTab, setActiveSubTab] = useState<"compress" | "convert" | "exif">("compress");
 
   // ==========================================
@@ -132,12 +134,12 @@ export default function ToolsSuite() {
         setCompressedDims({ width: result.width, height: result.height });
       } catch (err: any) {
         console.error("Compression error:", err);
-        setCompressError(err.message || "Erro ao processar imagem");
+        setCompressError(err.message || t("tools.errProcess"));
       } finally {
         setIsProcessing(false);
       }
     },
-    []
+    [t]
   );
 
   // Debounced slider & format change handler
@@ -181,10 +183,10 @@ export default function ToolsSuite() {
       if (data.success && data.image) {
         setHostedCompressedUrl(data.image.url);
       } else {
-        throw new Error(data.error || "Falha no upload");
+        throw new Error(data.error || t("tools.errUpload"));
       }
     } catch (err: any) {
-      alert("Erro ao hospedar imagem: " + (err.message || "Verifique sua conexão"));
+      alert(t("tools.errHost") + (err.message || t("tools.errConnection")));
     } finally {
       setIsHostingCompressed(false);
     }
@@ -237,10 +239,10 @@ export default function ToolsSuite() {
           setConvertedUrl(data.image.url);
           setConvertedSize(data.image.size);
         } else {
-          throw new Error(data.error || "Erro ao converter no servidor");
+          throw new Error(data.error || t("tools.errServerConvert"));
         }
       } catch (serverErr: any) {
-        setConvertError(serverErr.message || "Falha ao converter arquivo");
+        setConvertError(serverErr.message || t("tools.errConvert"));
       }
     } finally {
       setIsConverting(false);
@@ -301,7 +303,7 @@ export default function ToolsSuite() {
           }`}
         >
           <Sliders className="w-3.5 h-3.5" />
-          <span>Compressor & Comparador</span>
+          <span>{t("tools.tabCompress")}</span>
         </button>
 
         <button
@@ -314,7 +316,7 @@ export default function ToolsSuite() {
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Conversor de Formatos</span>
+          <span>{t("tools.tabConvert")}</span>
         </button>
 
         <button
@@ -327,7 +329,7 @@ export default function ToolsSuite() {
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Inspetor de EXIF & GPS</span>
+          <span>{t("tools.tabExif")}</span>
         </button>
       </div>
 
@@ -339,10 +341,10 @@ export default function ToolsSuite() {
           <div>
             <h3 className="text-lg font-bold text-dark-text flex items-center gap-2">
               <Sliders className="w-5 h-5 text-brand-emerald" />
-              Compressor Inteligente em Tempo Real (Antes vs. Depois)
+              {t("tools.compressTitle")}
             </h3>
             <p className="text-xs text-dark-muted mt-1">
-              Otimização instantânea acelerada por hardware no navegador. Compare visualmente sem compressão de rede nem limites.
+              {t("tools.compressSub")}
             </p>
           </div>
 
@@ -362,10 +364,10 @@ export default function ToolsSuite() {
                 <UploadCloud className="w-7 h-7" />
               </div>
               <span className="text-sm font-semibold text-dark-text mb-1">
-                Selecione uma imagem para comprimir
+                {t("tools.pickCompress")}
               </span>
               <span className="text-xs text-dark-muted">
-                JPG, PNG, WebP, AVIF até 50MB • Processamento instantâneo
+                {t("tools.pickSub")}
               </span>
             </label>
           ) : (
@@ -375,7 +377,7 @@ export default function ToolsSuite() {
                 {/* Quality Slider */}
                 <div className="flex flex-col gap-1.5 sm:col-span-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-dark-muted">Qualidade</span>
+                    <span className="text-dark-muted">{t("tools.quality")}</span>
                     <span className="text-brand-emerald font-mono font-semibold">{quality}%</span>
                   </div>
                   <input
@@ -390,21 +392,21 @@ export default function ToolsSuite() {
 
                 {/* Target Format */}
                 <div className="flex flex-col gap-1.5 sm:col-span-1">
-                  <span className="text-xs text-dark-muted">Formato Otimizado</span>
+                  <span className="text-xs text-dark-muted">{t("tools.targetFormat")}</span>
                   <select
                     value={targetCompressFormat}
                     onChange={(e) => handleFormatChange(e.target.value as "webp" | "jpeg" | "png")}
                     className="w-full bg-dark-card border border-dark-border rounded-lg px-2.5 py-1.5 text-xs text-dark-text focus:outline-none focus:border-brand-emerald"
                   >
-                    <option value="webp">WebP (Super Leve)</option>
-                    <option value="jpeg">JPEG (Equilibrado)</option>
-                    <option value="png">PNG (Lossless)</option>
+                    <option value="webp">{t("tools.fmtWebpLight")}</option>
+                    <option value="jpeg">{t("tools.fmtJpegBalanced")}</option>
+                    <option value="png">{t("tools.fmtPngLossless")}</option>
                   </select>
                 </div>
 
                 {/* Savings Indicator */}
                 <div className="flex flex-col items-start sm:items-center justify-center">
-                  <div className="text-[11px] text-dark-muted">Economia de Espaço</div>
+                  <div className="text-[11px] text-dark-muted">{t("tools.savings")}</div>
                   <div className="text-base font-mono font-bold text-brand-emerald">
                     {compressedSize > 0 && compressFile.size > compressedSize
                       ? `-${Math.round(((compressFile.size - compressedSize) / compressFile.size) * 100)}%`
@@ -421,7 +423,7 @@ export default function ToolsSuite() {
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-emerald hover:bg-brand-emeraldLight text-dark-bg font-semibold text-xs transition-colors shadow-md"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Baixar</span>
+                      <span>{t("misc.viewDownload")}</span>
                     </a>
                   )}
 
@@ -436,7 +438,7 @@ export default function ToolsSuite() {
                     ) : (
                       <CloudUpload className="w-3.5 h-3.5 text-brand-emerald" />
                     )}
-                    <span>{isHostingCompressed ? "Hospedando..." : "Gerar Link"}</span>
+                    <span>{isHostingCompressed ? t("tools.hosting") : t("tools.genLink")}</span>
                   </button>
                 </div>
               </div>
@@ -446,7 +448,7 @@ export default function ToolsSuite() {
                 <div className="p-3.5 rounded-xl bg-brand-emerald/10 border border-brand-emerald/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 overflow-hidden w-full">
                     <Check className="w-4 h-4 text-brand-emerald shrink-0" />
-                    <span className="text-dark-muted shrink-0">Hospedado no CDN:</span>
+                    <span className="text-dark-muted shrink-0">{t("tools.hostedOnCdn")}</span>
                     <a
                       href={hostedCompressedUrl}
                       target="_blank"
@@ -467,7 +469,7 @@ export default function ToolsSuite() {
                       className="px-2.5 py-1 rounded-md bg-dark-card border border-dark-border text-dark-text hover:text-brand-emerald flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
-                      <span>{copiedLink ? "Copiado!" : "Copiar"}</span>
+                      <span>{copiedLink ? t("upload.copied") : t("upload.copy")}</span>
                     </button>
                     <a
                       href={hostedCompressedUrl}
@@ -476,7 +478,7 @@ export default function ToolsSuite() {
                       className="px-2.5 py-1 rounded-md bg-brand-emerald text-dark-bg font-semibold flex items-center gap-1"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      <span>Abrir</span>
+                      <span>{t("tools.open")}</span>
                     </a>
                   </div>
                 </div>
@@ -491,7 +493,7 @@ export default function ToolsSuite() {
                     onClick={() => executeCompression(compressFile, quality, targetCompressFormat)}
                     className="ml-auto underline"
                   >
-                    Tentar novamente
+                    {t("tools.retry")}
                   </button>
                 </div>
               )}
@@ -511,7 +513,7 @@ export default function ToolsSuite() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={originalPreview}
-                      alt="Original"
+                      alt={t("tools.altOriginal")}
                       className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                     />
 
@@ -523,7 +525,7 @@ export default function ToolsSuite() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={compressedBlobUrl}
-                        alt="Otimizada"
+                        alt={t("tools.altOptimized")}
                         className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                       />
                     </div>
@@ -544,23 +546,23 @@ export default function ToolsSuite() {
 
                     {/* Floating Badges */}
                     <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-lg bg-dark-bg/90 backdrop-blur text-xs font-mono text-dark-text border border-dark-border shadow-md pointer-events-none">
-                      Original: <span className="text-white font-bold">{formatBytes(compressFile.size)}</span>
+                      {t("tools.original")} <span className="text-white font-bold">{formatBytes(compressFile.size)}</span>
                     </div>
 
                     <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-lg bg-brand-emerald text-xs font-mono font-bold text-dark-bg shadow-lg flex items-center gap-1.5 pointer-events-none">
                       {isProcessing && <RefreshCw className="w-3 h-3 animate-spin" />}
-                      <span>Otimizada: {formatBytes(compressedSize)}</span>
+                      <span>{t("tools.optimized")} {formatBytes(compressedSize)}</span>
                     </div>
 
                     {/* Hint text at bottom */}
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-dark-bg/85 backdrop-blur border border-dark-border/50 text-[11px] text-dark-muted pointer-events-none shadow-md">
-                      Arraste ou clique em qualquer lugar para comparar
+                      {t("tools.dragHint")}
                     </div>
                   </>
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-xs text-dark-muted font-mono">
                     <RefreshCw className="w-5 h-5 animate-spin text-brand-emerald" />
-                    <span>Processando otimização visual...</span>
+                    <span>{t("tools.processingVisual")}</span>
                   </div>
                 )}
               </div>
@@ -576,7 +578,7 @@ export default function ToolsSuite() {
                 }}
                 className="self-center text-xs text-dark-muted hover:text-dark-text underline transition-colors"
               >
-                Escolher outra imagem
+                {t("tools.chooseOther")}
               </button>
             </div>
           )}
@@ -591,10 +593,10 @@ export default function ToolsSuite() {
           <div>
             <h3 className="text-lg font-bold text-dark-text flex items-center gap-2">
               <Layers className="w-5 h-5 text-brand-cyan" />
-              Conversor Ultrarrápido de Formatos de Imagem
+              {t("tools.convertTitle")}
             </h3>
             <p className="text-xs text-dark-muted mt-1">
-              Converta PNG para WebP, JPG para PNG, AVIF ou qualquer formato em milissegundos mantendo máxima nitidez.
+              {t("tools.convertSub")}
             </p>
           </div>
 
@@ -618,7 +620,7 @@ export default function ToolsSuite() {
                 <UploadCloud className="w-6 h-6" />
               </div>
               <span className="text-xs font-semibold text-dark-text mb-1 truncate max-w-[220px]">
-                {convertFile ? convertFile.name : "Clique para selecionar o arquivo"}
+                {convertFile ? convertFile.name : t("tools.pickFile")}
               </span>
               <span className="text-[11px] text-dark-muted">
                 {convertFile ? formatBytes(convertFile.size) : "PNG, JPG, WebP, AVIF, GIF"}
@@ -628,7 +630,7 @@ export default function ToolsSuite() {
             {/* Target format selection and action */}
             <div className="flex flex-col justify-between gap-4 p-5 rounded-2xl bg-dark-surface border border-dark-border">
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-medium text-dark-muted">Formato Desejado:</label>
+                <label className="text-xs font-medium text-dark-muted">{t("tools.wantedFormat")}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(["webp", "png", "jpeg", "avif"] as const).map((fmt) => (
                     <button
@@ -662,12 +664,12 @@ export default function ToolsSuite() {
                 {isConverting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Convertendo instantaneamente...</span>
+                    <span>{t("tools.convertingNow")}</span>
                   </>
                 ) : (
                   <>
                     <ArrowRight className="w-4 h-4" />
-                    <span>Converter para {convertTargetFormat.toUpperCase()}</span>
+                    <span>{t("tools.convertTo", { fmt: convertTargetFormat.toUpperCase() })}</span>
                   </>
                 )}
               </button>
@@ -676,7 +678,7 @@ export default function ToolsSuite() {
                 <div className="pt-3 border-t border-dark-border/60 flex items-center justify-between">
                   <div className="text-xs font-mono text-brand-emerald flex items-center gap-1.5">
                     <Check className="w-4 h-4" />
-                    Pronto! ({formatBytes(convertedSize)})
+                    {t("tools.done")} ({formatBytes(convertedSize)})
                   </div>
                   <a
                     href={convertedUrl}
@@ -720,10 +722,10 @@ export default function ToolsSuite() {
           <div>
             <h3 className="text-lg font-bold text-dark-text flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-brand-emerald" />
-              Inspetor de Metadados EXIF & Scanner de Privacidade GPS
+              {t("tools.exifTitle")}
             </h3>
             <p className="text-xs text-dark-muted mt-1">
-              Inspecione se sua foto contém dados confidenciais gravados por câmeras e smartphones: coordenadas GPS da sua residência, modelo do celular e data/hora.
+              {t("tools.exifSub")}
             </p>
           </div>
 
@@ -743,10 +745,10 @@ export default function ToolsSuite() {
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <span className="text-sm font-semibold text-dark-text mb-1">
-                Selecione uma foto para inspecionar
+                {t("tools.pickExif")}
               </span>
               <span className="text-xs text-dark-muted">
-                Fotos de smartphone (iPhone, Samsung) e câmeras contêm dados EXIF e GPS
+                {t("tools.pickExifSub")}
               </span>
             </label>
           ) : (
@@ -757,7 +759,7 @@ export default function ToolsSuite() {
                   <div className="flex items-center gap-2.5 text-amber-400">
                     <MapPin className="w-5 h-5 shrink-0" />
                     <div>
-                      <span className="font-bold">Coordenadas de Localização GPS Detectadas:</span>{" "}
+                      <span className="font-bold">{t("tools.gpsDetected")}</span>{" "}
                       <span className="font-mono text-dark-text">
                         {exifDetails.gps.latitude}, {exifDetails.gps.longitude}
                       </span>
@@ -770,13 +772,13 @@ export default function ToolsSuite() {
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 text-dark-bg font-bold shrink-0 hover:bg-amber-400 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Ver no Maps</span>
+                    <span>{t("tools.viewMaps")}</span>
                   </a>
                 </div>
               ) : (
                 <div className="p-3.5 rounded-2xl bg-brand-emerald/10 border border-brand-emerald/30 text-brand-emerald text-xs flex items-center gap-2">
                   <Check className="w-4 h-4 shrink-0" />
-                  <span>Nenhuma coordenada de geolocalização GPS encontrada nesta imagem.</span>
+                  <span>{t("tools.noGps")}</span>
                 </div>
               )}
 
@@ -786,23 +788,23 @@ export default function ToolsSuite() {
                 <div className="p-4 rounded-xl bg-dark-surface border border-dark-border flex flex-col gap-2.5">
                   <span className="text-xs font-semibold text-dark-text flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 text-brand-emerald" />
-                    Informações do Arquivo
+                    {t("tools.fileInfo")}
                   </span>
                   <div className="space-y-1.5 text-xs text-dark-muted">
                     <div className="flex justify-between">
-                      <span>Arquivo:</span>
+                      <span>{t("tools.file")}</span>
                       <span className="text-dark-text font-medium truncate max-w-[180px]">{exifDetails.filename}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Tamanho:</span>
+                      <span>{t("tools.size")}</span>
                       <span className="text-dark-text font-mono">{formatBytes(exifDetails.fileSize)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Dimensões:</span>
+                      <span>{t("tools.dims")}</span>
                       <span className="text-dark-text font-mono">{exifDetails.dimensions}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Formato:</span>
+                      <span>{t("tools.format")}</span>
                       <span className="text-dark-text font-mono">{exifDetails.mimeType}</span>
                     </div>
                   </div>
@@ -812,33 +814,33 @@ export default function ToolsSuite() {
                 <div className="p-4 rounded-xl bg-dark-surface border border-dark-border flex flex-col gap-2.5">
                   <span className="text-xs font-semibold text-dark-text flex items-center gap-1.5">
                     <Camera className="w-3.5 h-3.5 text-brand-cyan" />
-                    Dispositivo e Lente
+                    {t("tools.deviceLens")}
                   </span>
                   <div className="space-y-1.5 text-xs text-dark-muted">
                     <div className="flex justify-between">
-                      <span>Dispositivo:</span>
+                      <span>{t("tools.device")}</span>
                       <span className="text-dark-text font-medium">
-                        {exifDetails.make || exifDetails.model ? `${exifDetails.make || ""} ${exifDetails.model || ""}`.trim() : "Não especificado"}
+                        {exifDetails.make || exifDetails.model ? `${exifDetails.make || ""} ${exifDetails.model || ""}`.trim() : t("tools.notSpecified")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Data Original:</span>
+                      <span>{t("tools.origDate")}</span>
                       <span className="text-dark-text font-mono">
                         {exifDetails.dateTimeOriginal || exifDetails.lastModified}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Exposição / ISO:</span>
+                      <span>{t("tools.exposure")}</span>
                       <span className="text-dark-text font-mono">
                         {exifDetails.exposureTime || exifDetails.fNumber || exifDetails.iso
                           ? `${exifDetails.exposureTime || ""} ${exifDetails.fNumber || ""} ${exifDetails.iso ? `ISO ${exifDetails.iso}` : ""}`.trim()
-                          : "Sem dados EXIF"}
+                          : t("tools.noExif")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Lente:</span>
+                      <span>{t("tools.lens")}</span>
                       <span className="text-dark-text font-mono truncate max-w-[180px]">
-                        {exifDetails.lensModel || exifDetails.focalLength || "Padrão"}
+                        {exifDetails.lensModel || exifDetails.focalLength || t("tools.standard")}
                       </span>
                     </div>
                   </div>
@@ -848,9 +850,9 @@ export default function ToolsSuite() {
               {/* Sanitize Action Bar */}
               <div className="p-4 rounded-2xl bg-dark-surface border border-dark-border flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-semibold text-dark-text">Remover Todos os Metadados (Anonimizar)</span>
+                  <span className="text-xs font-semibold text-dark-text">{t("tools.anonTitle")}</span>
                   <p className="text-[11px] text-dark-muted mt-0.5">
-                    Gera uma cópia limpa da foto sem tags de GPS, dispositivo ou histórico.
+                    {t("tools.anonText")}
                   </p>
                 </div>
 
@@ -866,7 +868,7 @@ export default function ToolsSuite() {
                     ) : (
                       <ShieldCheck className="w-3.5 h-3.5" />
                     )}
-                    <span>{isSanitizing ? "Limpando..." : "Limpar e Anonimizar"}</span>
+                    <span>{isSanitizing ? t("tools.cleaning") : t("tools.cleanAnon")}</span>
                   </button>
 
                   {sanitizedBlobUrl && (
@@ -876,7 +878,7 @@ export default function ToolsSuite() {
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-card border border-dark-border text-dark-text hover:text-brand-emerald text-xs font-medium shadow-sm transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Baixar Limpa</span>
+                      <span>{t("tools.downloadClean")}</span>
                     </a>
                   )}
                 </div>
@@ -891,7 +893,7 @@ export default function ToolsSuite() {
                 }}
                 className="self-center text-xs text-dark-muted hover:text-dark-text underline transition-colors"
               >
-                Inspecionar outro arquivo
+                {t("tools.inspectOther")}
               </button>
             </div>
           )}

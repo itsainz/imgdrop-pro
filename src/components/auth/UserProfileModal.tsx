@@ -16,6 +16,7 @@ import {
   HardDrive,
   Sparkles,
 } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface Props {
   user: UserAccount;
@@ -34,6 +35,7 @@ export default function UserProfileModal({
   const [copiedKey, setCopiedKey] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
+  const { t } = useT();
 
   if (!isOpen) return null;
 
@@ -57,17 +59,17 @@ export default function UserProfileModal({
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert(data.error || "Portal de assinatura disponível via Stripe.");
+        alert(data.error || t("account.profPortalInfo"));
       }
     } catch {
-      alert("Erro ao conectar ao portal Stripe.");
+      alert(t("account.profErrPortal"));
     } finally {
       setIsOpeningPortal(false);
     }
   };
 
   const handleRegenerate = async () => {
-    if (confirm("Deseja realmente regerar sua chave de API? A chave antiga parará de funcionar.")) {
+    if (confirm(t("account.profConfirmRegen"))) {
       const newKey = await regenerateApiKey();
       setApiKey(newKey);
     }
@@ -106,12 +108,12 @@ export default function UserProfileModal({
                     : "bg-dark-surface text-dark-muted border border-dark-border"
                 }`}
               >
-                {user.plan === "pro" ? "PRO ⚡" : "GRÁTIS"}
+                {user.plan === "pro" ? "PRO ⚡" : t("account.profFree")}
               </span>
             </div>
             <span className="text-xs text-dark-muted truncate">{user.email}</span>
             <span className="text-[10px] text-dark-dimmed mt-0.5">
-              Membro desde {formatDate(user.createdAt)}
+              {t("account.profMember", { date: formatDate(user.createdAt) })}
             </span>
           </div>
         </div>
@@ -122,10 +124,10 @@ export default function UserProfileModal({
             <div>
               <h4 className="text-xs font-semibold text-brand-emeraldLight flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                Faça Upgrade para o PRO
+                {t("account.profUpgradeTitle")}
               </h4>
               <p className="text-[11px] text-dark-muted mt-0.5">
-                Até 50MB por foto, domínio próprio e sem expiração.
+                {t("account.profUpgradeText")}
               </p>
             </div>
             <button
@@ -136,7 +138,7 @@ export default function UserProfileModal({
               }}
               className="px-3 py-1.5 rounded-xl bg-brand-emerald hover:bg-brand-emeraldLight text-dark-bg text-xs font-bold transition-all shadow-md shrink-0"
             >
-              Ver Planos
+              {t("account.profPlans")}
             </button>
           </div>
         )}
@@ -147,10 +149,10 @@ export default function UserProfileModal({
             <div>
               <h4 className="text-xs font-semibold text-brand-emerald flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5 fill-current" />
-                Assinatura PRO Ativa
+                {t("account.profActive")}
               </h4>
               <p className="text-[11px] text-dark-muted mt-0.5">
-                Uploads de até 50MB liberados e armazenamento vitalício.
+                {t("account.profActiveText")}
               </p>
             </div>
             <button
@@ -159,7 +161,7 @@ export default function UserProfileModal({
               disabled={isOpeningPortal}
               className="px-3 py-1.5 rounded-xl bg-dark-surface hover:bg-dark-card border border-brand-emerald/30 text-brand-emerald text-xs font-semibold transition-all shadow-sm shrink-0"
             >
-              {isOpeningPortal ? "Abrindo..." : "Gerenciar Assinatura"}
+              {isOpeningPortal ? t("account.profOpening") : t("account.profManage")}
             </button>
           </div>
         )}
@@ -169,14 +171,14 @@ export default function UserProfileModal({
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-text font-medium flex items-center gap-1.5">
               <Key className="w-3.5 h-3.5 text-brand-cyan" />
-              Sua Chave de API
+              {t("account.profApiKey")}
             </span>
             <button
               type="button"
               onClick={() => setShowKey(!showKey)}
               className="text-[11px] text-dark-muted hover:text-dark-text underline"
             >
-              {showKey ? "Ocultar" : "Mostrar"}
+              {showKey ? t("account.profHide") : t("account.profShow")}
             </button>
           </div>
 
@@ -192,7 +194,7 @@ export default function UserProfileModal({
                 type="button"
                 onClick={handleCopyKey}
                 className="p-1.5 rounded-lg bg-dark-surface hover:bg-dark-hover text-dark-muted hover:text-dark-text transition-colors"
-                title="Copiar Chave"
+                title={t("account.profCopyKey")}
               >
                 {copiedKey ? (
                   <Check className="w-3.5 h-3.5 text-brand-emerald" />
@@ -204,14 +206,14 @@ export default function UserProfileModal({
                 type="button"
                 onClick={handleRegenerate}
                 className="p-1.5 rounded-lg bg-dark-surface hover:bg-dark-hover text-dark-muted hover:text-dark-text transition-colors"
-                title="Regerar Chave"
+                title={t("account.profRegen")}
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
           <span className="text-[10px] text-dark-dimmed">
-            Use no cabeçalho <code className="text-brand-emerald">Authorization: Bearer &lt;chave&gt;</code>
+            {t("account.profBearer")} <code className="text-brand-emerald">Authorization: Bearer &lt;chave&gt;</code>
           </span>
         </div>
 
@@ -223,7 +225,7 @@ export default function UserProfileModal({
             className="flex items-center gap-1.5 text-xs text-brand-rose hover:underline font-medium"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sair da Conta</span>
+            <span>{t("account.profLogout")}</span>
           </button>
 
           <button
@@ -231,7 +233,7 @@ export default function UserProfileModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-dark-surface border border-dark-border hover:bg-dark-hover text-dark-text text-xs font-medium transition-colors"
           >
-            Fechar
+            {t("misc.close")}
           </button>
         </div>
       </div>

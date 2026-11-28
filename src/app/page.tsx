@@ -21,8 +21,10 @@ import { compressImageClient } from "@/lib/clientImageTools";
 import { nanoid } from "nanoid";
 import { CheckCircle2, Sparkles, X, MessageSquarePlus } from "lucide-react";
 import { upload as vercelBlobUpload } from "@vercel/blob/client";
+import { useT } from "@/i18n/client";
 
 export default function HomePage() {
+  const { t } = useT();
   const [activeTab, setActiveTab] = useState<"upload" | "tools" | "api" | "history">("upload");
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isUrlModalOpen, setIsUrlModalOpen] = useState(false);
@@ -166,19 +168,17 @@ export default function HomePage() {
             regData = JSON.parse(rawRegText);
           } catch {}
           if (!regRes.ok) {
-            throw new Error(regData?.error || rawRegText || "Falha ao registrar imagem no servidor.");
+            throw new Error(regData?.error || rawRegText || t("misc.errRegister"));
           }
           result = regData.image;
         } catch (blobErr: any) {
           console.error("Direct upload error:", blobErr);
           const rawMsg = blobErr?.message || "";
           if (rawMsg.toLowerCase().includes("client token") || rawMsg.toLowerCase().includes("failed to retrieve")) {
-            throw new Error(
-              "Vercel Blob não conectado. No painel da Vercel, acesse Storage -> imgdrop-pro-blob -> Connect Project -> selecione imgdrop-pro."
-            );
+            throw new Error(t("misc.errBlobNotConnected"));
           }
           throw new Error(
-            blobErr?.message || `Falha no upload direto: ${(fileToUpload.size / 1024 / 1024).toFixed(1)}MB.`
+            blobErr?.message || t("misc.errDirectUpload", { size: (fileToUpload.size / 1024 / 1024).toFixed(1) })
           );
         }
       } else {
@@ -213,10 +213,10 @@ export default function HomePage() {
         if (!res.ok) {
           if (res.status === 413) {
             throw new Error(
-              `Arquivo de ${(fileToUpload.size / 1024 / 1024).toFixed(1)}MB excede o limite serverless da Vercel (4.5MB). Ative o Vercel Blob na aba Storage da Vercel para uploads de até 32MB.`
+              t("misc.errTooLarge", { size: (fileToUpload.size / 1024 / 1024).toFixed(1) })
             );
           }
-          throw new Error(data?.error || rawText || `Erro no upload (Status ${res.status}).`);
+          throw new Error(data?.error || rawText || t("misc.errUploadStatus", { status: res.status }));
         }
 
         result = data.image;
@@ -240,7 +240,7 @@ export default function HomePage() {
             ? {
                 ...x,
                 status: "error",
-                errorMessage: err?.message || "Falha ao processar arquivo.",
+                errorMessage: err?.message || t("misc.errProcess"),
               }
             : x
         )
@@ -283,7 +283,7 @@ export default function HomePage() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Erro ao importar imagem da URL.");
+        throw new Error(data.error || t("misc.errImportUrl"));
       }
 
       const result: UploadedImageMetadata = data.image;
@@ -310,7 +310,7 @@ export default function HomePage() {
             ? {
                 ...x,
                 status: "error",
-                errorMessage: err?.message || "Falha ao importar imagem remota.",
+                errorMessage: err?.message || t("misc.errImportRemote"),
               }
             : x
         )
@@ -366,10 +366,10 @@ export default function HomePage() {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                      Parabéns! Sua conta agora é ImgDrop PRO!
+                      {t("misc.proTitle")}
                     </h4>
                     <p className="text-xs text-dark-muted">
-                      Uploads de até 50MB liberados, links permanentes sem expiração e acesso prioritário à API com cURL.
+                      {t("misc.proText")}
                     </p>
                   </div>
                 </div>
@@ -386,34 +386,34 @@ export default function HomePage() {
             <div className="text-center flex flex-col items-center max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-card border border-dark-border text-[11px] font-medium text-dark-muted mb-4 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-brand-emerald animate-pulse" />
-                <span>ImgDrop Pro • Hospedagem Rápida, Privativa e Sem Anúncios</span>
+                <span>{t("misc.heroBadge")}</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-dark-text leading-[1.15]">
-                Arraste & Solte para Gerar{" "}
+                {t("misc.heroLine1")}{" "}
                 <span className="bg-gradient-to-r from-brand-emerald via-teal-300 to-brand-cyan bg-clip-text text-transparent">
-                  URLs Diretas
+                  {t("misc.heroHighlight")}
                 </span>{" "}
-                Instantaneamente
+                {t("misc.heroLine2")}
               </h1>
 
               <p className="text-sm sm:text-base text-dark-muted mt-3 max-w-xl">
-                Hospedagem em nuvem de alta performance com geração de links diretos, Markdown, HTML, BBCode e QR Code. Sem anúncios, com remoção de metadados EXIF e suporte a uploads em lote.
+                {t("misc.heroText")}
               </p>
 
               {/* Quick perks */}
               <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 mt-4 text-xs text-dark-muted font-medium">
                 <span className="flex items-center gap-1.5 text-dark-text">
                   <CheckCircle2 className="w-4 h-4 text-brand-emerald" />
-                  Até 32MB por arquivo
+                  {t("misc.perkSize")}
                 </span>
                 <span className="flex items-center gap-1.5 text-dark-text">
                   <CheckCircle2 className="w-4 h-4 text-brand-emerald" />
-                  Limpeza de GPS e EXIF
+                  {t("misc.perkExif")}
                 </span>
                 <span className="flex items-center gap-1.5 text-dark-text">
                   <CheckCircle2 className="w-4 h-4 text-brand-emerald" />
-                  Compatível com Vercel & R2
+                  {t("misc.perkVercel")}
                 </span>
               </div>
             </div>
@@ -498,11 +498,11 @@ export default function HomePage() {
         type="button"
         onClick={() => setIsFeedbackModalOpen(true)}
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-dark-card/95 hover:bg-dark-surface border border-dark-border hover:border-brand-emerald/50 text-dark-text hover:text-brand-emerald shadow-2xl backdrop-blur-md transition-all group scale-100 hover:scale-105"
-        title="Reportar problema ou enviar sugestão"
+        title={t("misc.feedbackTitle")}
       >
         <div className="w-2 h-2 rounded-full bg-brand-emerald animate-pulse" />
         <MessageSquarePlus className="w-4 h-4 text-brand-emerald" />
-        <span className="text-xs font-semibold hidden sm:inline">Ajuda / Feedback</span>
+        <span className="text-xs font-semibold hidden sm:inline">{t("misc.feedbackButton")}</span>
       </button>
 
       {/* Footer */}

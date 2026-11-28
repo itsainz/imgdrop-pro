@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { UploadCloud, Image as ImageIcon, Link2, Copy, Sparkles, AlertCircle } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface Props {
   onFilesSelected: (files: File[]) => void;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function DropZone({ onFilesSelected, onOpenUrlModal, isUploading, activeFormat = "original" }: Props) {
+  const { t } = useT();
   const [isDragOver, setIsDragOver] = useState(false);
   const [isWindowDragOver, setIsWindowDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -121,9 +123,9 @@ export default function DropZone({ onFilesSelected, onOpenUrlModal, isUploading,
           <div className="w-20 h-20 rounded-2xl bg-brand-emerald/20 flex items-center justify-center text-brand-emerald mb-4 animate-bounce">
             <UploadCloud className="w-10 h-10" />
           </div>
-          <h2 className="text-2xl font-bold text-dark-text mb-2">Solte a imagem aqui!</h2>
+          <h2 className="text-2xl font-bold text-dark-text mb-2">{t("upload.dropOverlayTitle")}</h2>
           <p className="text-sm text-dark-muted font-mono">
-            Processamento instantâneo & conversão automática para URL
+            {t("upload.dropOverlayText")}
           </p>
         </div>
       )}
@@ -170,19 +172,19 @@ export default function DropZone({ onFilesSelected, onOpenUrlModal, isUploading,
 
         {/* Instructions */}
         <h3 className="text-lg sm:text-xl font-bold text-dark-text tracking-tight mb-2">
-          Arraste e solte suas imagens aqui
+          {t("upload.dropTitle")}
         </h3>
         <p className="text-xs sm:text-sm text-dark-muted max-w-md mb-3">
-          Ou clique para navegar no seu dispositivo. Suporta envio em lote, fotos de câmera e captura de tela.
+          {t("upload.dropText")}
         </p>
 
         {/* Active Format Indicator */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-surface/90 border border-dark-border text-[11px] font-mono text-dark-muted mb-5">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse" />
           <span>
-            Formato de saída:{" "}
+            {t("upload.outputFormatLabel")}{" "}
             <strong className="text-brand-cyan uppercase">
-              {activeFormat === "original" ? "Original (Sem alteração)" : activeFormat}
+              {activeFormat === "original" ? t("upload.originalNoChange") : activeFormat}
             </strong>
           </span>
         </div>
@@ -198,7 +200,7 @@ export default function DropZone({ onFilesSelected, onOpenUrlModal, isUploading,
             className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-emerald to-emerald-600 hover:from-brand-emeraldLight hover:to-emerald-500 text-dark-bg font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-brand-emerald/25 hover:shadow-brand-emerald/40 hover:-translate-y-0.5 cursor-pointer"
           >
             <ImageIcon className="w-4 h-4" />
-            <span>Selecionar Imagens</span>
+            <span>{t("upload.selectImages")}</span>
           </button>
 
           <button
@@ -207,18 +209,18 @@ export default function DropZone({ onFilesSelected, onOpenUrlModal, isUploading,
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dark-surface hover:bg-dark-hover border border-dark-border hover:border-dark-borderSubtle text-dark-text font-medium text-xs sm:text-sm transition-all cursor-pointer"
           >
             <Link2 className="w-4 h-4 text-brand-cyan" />
-            <span>Importar por URL</span>
+            <span>{t("upload.importUrl")}</span>
           </button>
         </div>
 
         {/* Clipboard helper hint */}
         <div className="mt-8 pt-6 border-t border-dark-border/40 w-full max-w-sm flex items-center justify-center gap-2 text-xs text-dark-muted/80 font-mono">
           <Copy className="w-3.5 h-3.5 text-brand-cyan" />
-          <span>Dica: Pressione </span>
+          <span>{t("upload.pasteTipA")}</span>
           <kbd className="px-1.5 py-0.5 rounded bg-dark-surface border border-dark-border text-dark-text text-[11px] font-semibold">
             Ctrl + V
           </kbd>
-          <span> em qualquer lugar</span>
+          <span>{t("upload.pasteTipB")}</span>
         </div>
       </div>
     </div>
