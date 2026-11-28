@@ -6,7 +6,8 @@ import { copyToClipboard } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
 export default function ApiDocs() {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const en = locale === "en";
   const [activeLang, setActiveLang] = useState<"curl" | "js" | "python">("curl");
   const [copiedLang, setCopiedLang] = useState<string | null>(null);
   const [originUrl, setOriginUrl] = useState("https://imgdrop-pro.vercel.app");
@@ -17,7 +18,19 @@ export default function ApiDocs() {
     }
   }, []);
 
-  const curlSnippet = `# 1. Upload de Imagem local via cURL
+  const curlSnippet = en
+    ? `# 1. Upload a local image with cURL
+curl -X POST ${originUrl}/api/upload \\
+  -F "file=@/path/to/my-photo.png" \\
+  -F "expiration=24h" \\
+  -F "outputFormat=webp" \\
+  -F "stripExif=true"
+
+# 2. Upload from a remote URL
+curl -X POST ${originUrl}/api/fetch-url \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com/photo.jpg", "expiration": "7d"}'`
+    : `# 1. Upload de Imagem local via cURL
 curl -X POST ${originUrl}/api/upload \\
   -F "file=@/caminho/minha-foto.png" \\
   -F "expiration=24h" \\
@@ -29,7 +42,24 @@ curl -X POST ${originUrl}/api/fetch-url \\
   -H "Content-Type: application/json" \\
   -d '{"url": "https://exemplo.com/foto.jpg", "expiration": "7d"}'`;
 
-  const jsSnippet = `// 1. Upload via FormData (Browser ou Node.js 18+)
+  const jsSnippet = en
+    ? `// 1. Upload via FormData (browser or Node.js 18+)
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+formData.append("expiration", "24h"); // "never", "1h", "24h", "7d", "30d"
+formData.append("outputFormat", "webp");
+formData.append("stripExif", "true");
+
+const response = await fetch("${originUrl}/api/upload", {
+  method: "POST",
+  body: formData,
+});
+
+const data = await response.json();
+console.log("Direct URL:", data.image.url);
+console.log("Markdown:", data.markdown);
+console.log("View page:", data.image.viewUrl);`
+    : `// 1. Upload via FormData (Browser ou Node.js 18+)
 const formData = new FormData();
 formData.append("file", fileInput.files[0]);
 formData.append("expiration", "24h"); // "never", "1h", "24h", "7d", "30d"
@@ -46,7 +76,24 @@ console.log("URL Direta:", data.image.url);
 console.log("Markdown:", data.markdown);
 console.log("Página de Visualização:", data.image.viewUrl);`;
 
-  const pythonSnippet = `# 1. Upload de arquivo usando requests
+  const pythonSnippet = en
+    ? `# 1. Upload a file with requests
+import requests
+
+url = "${originUrl}/api/upload"
+files = {"file": open("photo.jpg", "rb")}
+data = {
+    "expiration": "24h",
+    "outputFormat": "webp",
+    "stripExif": "true"
+}
+
+response = requests.post(url, files=files, data=data)
+result = response.json()
+
+print("Direct URL:", result["image"]["url"])
+print("Markdown:", result["markdown"])`
+    : `# 1. Upload de arquivo usando requests
 import requests
 
 url = "${originUrl}/api/upload"
