@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
             product_data: {
               name: plan.name,
               description:
-                "Plano PRO ImgDrop: Uploads de até 50MB, links permanentes e sem limites de expiração.",
+                "Plano PRO ImgDrop: Uploads de até 32MB, links permanentes e sem limites de expiração.",
               images: [`${baseUrl}/og-image.png`],
             },
             unit_amount: unitAmount,

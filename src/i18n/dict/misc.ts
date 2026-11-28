@@ -2,7 +2,7 @@
 export const pt = {
   "misc.proTitle": "Parabéns! Sua conta agora é ImgDrop PRO!",
   "misc.proText":
-    "Imagens de até 50 MB e links permanentes sem expiração liberados.",
+    "Imagens de até 32 MB e links permanentes sem expiração liberados.",
   "misc.heroBadge": "ImgDrop Pro • Hospedagem Rápida, Privativa e Sem Anúncios",
   "misc.heroLine1": "Arraste & Solte para Gerar",
   "misc.heroHighlight": "URLs Diretas",
@@ -89,7 +89,7 @@ export const pt = {
 export const en: Record<keyof typeof pt, string> = {
   "misc.proTitle": "Congratulations! Your account is now ImgDrop PRO!",
   "misc.proText":
-    "Images up to 50 MB and permanent links with no expiry are unlocked.",
+    "Images up to 32 MB and permanent links with no expiry are unlocked.",
   "misc.heroBadge": "ImgDrop Pro • Fast, Private and Ad-free Hosting",
   "misc.heroLine1": "Drag & Drop to Generate",
   "misc.heroHighlight": "Direct URLs",
