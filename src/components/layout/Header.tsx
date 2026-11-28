@@ -52,7 +52,7 @@ export default function Header({
 
   return (
     <header className="border-b border-dark-border/60 bg-dark-bg/80 backdrop-blur-xl sticky top-0 z-40 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Brand Logo */}
         <Link
           href="/"
@@ -67,7 +67,7 @@ export default function Header({
               <span className="font-bold text-base tracking-tight text-dark-text group-hover:text-brand-emeraldLight transition-colors">
                 ImgDrop
               </span>
-              <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/20">
+              <span className="hidden sm:inline text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/20">
                 PRO
               </span>
             </div>
@@ -126,7 +126,7 @@ export default function Header({
           <button
             type="button"
             onClick={onOpenPricing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-brand-emerald/15 to-brand-cyan/15 hover:from-brand-emerald/25 hover:to-brand-cyan/25 border border-brand-emerald/30 text-brand-emerald transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-brand-emerald/15 to-brand-cyan/15 hover:from-brand-emerald/25 hover:to-brand-cyan/25 border border-brand-emerald/30 text-brand-emerald transition-all shadow-sm"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             <span className="hidden sm:inline">{t("header.plans")}</span>
@@ -136,7 +136,7 @@ export default function Header({
           <button
             type="button"
             onClick={onOpenHistory}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-dark-surface hover:bg-dark-card border border-dark-border text-dark-text hover:border-dark-borderSubtle transition-all shadow-sm"
+            className="flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-dark-surface hover:bg-dark-card border border-dark-border text-dark-text hover:border-dark-borderSubtle transition-all shadow-sm"
             title={t("header.historyTitle")}
           >
             <History className="w-3.5 h-3.5 text-brand-cyan" />
