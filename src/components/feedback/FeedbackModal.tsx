@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/userStore";
+import { useT } from "@/i18n/client";
 
 interface Props {
   isOpen: boolean;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function FeedbackModal({ isOpen, onClose }: Props) {
+  const { t } = useT();
   const [type, setType] = useState<"bug" | "feature" | "support">("bug");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -43,7 +45,7 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) {
-      setErrorMessage("Por favor, descreva o problema ou sugestão.");
+      setErrorMessage(t("misc.fbErrDesc"));
       return;
     }
 
@@ -83,10 +85,10 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
           onClose();
         }, 2200);
       } else {
-        throw new Error(data.error || "Erro ao enviar.");
+        throw new Error(data.error || t("misc.fbErrSend"));
       }
     } catch (err: any) {
-      setErrorMessage(err.message || "Não foi possível enviar o relato.");
+      setErrorMessage(err.message || t("misc.fbErrGeneric"));
     } finally {
       setIsSubmitting(false);
     }
@@ -107,13 +109,13 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-emerald/10 border border-brand-emerald/20 text-brand-emerald text-xs font-semibold mb-2">
             <MessageSquarePlus className="w-3.5 h-3.5" />
-            <span>Central de Atendimento & Feedback</span>
+            <span>{t("misc.fbBadge")}</span>
           </div>
           <h2 className="text-xl font-bold text-dark-text tracking-tight">
-            Reportar Problema ou Sugestão
+            {t("misc.fbTitle")}
           </h2>
           <p className="text-xs text-dark-muted mt-1">
-            Encontrou uma falha no upload ou tem uma ideia para melhorar o ImgDrop? Envie diretamente para a equipe técnica.
+            {t("misc.fbSub")}
           </p>
         </div>
 
@@ -122,9 +124,9 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
             <div className="w-12 h-12 rounded-2xl bg-brand-emerald/20 border border-brand-emerald/40 text-brand-emerald flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-white">Relato Enviado com Sucesso!</h3>
+            <h3 className="text-base font-bold text-white">{t("misc.fbSuccessTitle")}</h3>
             <p className="text-xs text-dark-muted max-w-xs">
-              Agradecemos seu feedback. Nossa equipe irá analisar e aplicar correções rapidamente.
+              {t("misc.fbSuccessText")}
             </p>
           </div>
         ) : (
@@ -141,7 +143,7 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
                 }`}
               >
                 <Bug className="w-3.5 h-3.5" />
-                <span>Bug / Erro</span>
+                <span>{t("misc.fbBug")}</span>
               </button>
 
               <button
@@ -154,7 +156,7 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5" />
-                <span>Sugestão</span>
+                <span>{t("misc.fbFeature")}</span>
               </button>
 
               <button
@@ -167,7 +169,7 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
                 }`}
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span>Dúvida</span>
+                <span>{t("misc.fbSupport")}</span>
               </button>
             </div>
 
@@ -181,12 +183,12 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
 
             {/* Title / Summary */}
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium text-dark-muted">Título ou Resumo (Opcional)</label>
+              <label className="text-[11px] font-medium text-dark-muted">{t("misc.fbTitleLabel")}</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex: Erro ao fazer upload de imagem PNG de 8MB"
+                placeholder={t("misc.fbTitlePh")}
                 className="w-full bg-dark-surface border border-dark-border rounded-xl px-3.5 py-2 text-xs text-dark-text placeholder:text-dark-dimmed focus:outline-none focus:border-brand-emerald"
               />
             </div>
@@ -194,26 +196,26 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
             {/* Description */}
             <div className="flex flex-col gap-1">
               <label className="text-[11px] font-medium text-dark-muted">
-                Detalhes do Ocorrido <span className="text-red-400">*</span>
+                {t("misc.fbDetails")} <span className="text-red-400">*</span>
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 required
                 rows={4}
-                placeholder="Explique o que aconteceu, mensagem de erro exibida ou o recurso que você gostaria de ver..."
+                placeholder={t("misc.fbDetailsPh")}
                 className="w-full bg-dark-surface border border-dark-border rounded-xl p-3 text-xs text-dark-text placeholder:text-dark-dimmed focus:outline-none focus:border-brand-emerald resize-none"
               />
             </div>
 
             {/* Contact Email */}
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium text-dark-muted">Seu E-mail para Contato (Opcional)</label>
+              <label className="text-[11px] font-medium text-dark-muted">{t("misc.fbEmailLabel")}</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="seuemail@exemplo.com (para te respondermos)"
+                placeholder={t("misc.fbEmailPh")}
                 className="w-full bg-dark-surface border border-dark-border rounded-xl px-3.5 py-2 text-xs text-dark-text placeholder:text-dark-dimmed focus:outline-none focus:border-brand-emerald"
               />
             </div>
@@ -226,7 +228,7 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
                 onChange={(e) => setIncludeDiagnostics(e.target.checked)}
                 className="rounded accent-brand-emerald"
               />
-              <span>Incluir dados do navegador e resolução para facilitar o diagnóstico técnico</span>
+              <span>{t("misc.fbDiag")}</span>
             </label>
 
             {/* Submit button */}
@@ -238,12 +240,12 @@ export default function FeedbackModal({ isOpen, onClose }: Props) {
               {isSubmitting ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Enviando relato...</span>
+                  <span>{t("misc.fbSending")}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Enviar Relato para a Equipe</span>
+                  <span>{t("misc.fbSend")}</span>
                 </>
               )}
             </button>

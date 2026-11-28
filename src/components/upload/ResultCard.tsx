@@ -19,6 +19,7 @@ import {
   Percent,
 } from "lucide-react";
 import QRCode from "qrcode";
+import { useT } from "@/i18n/client";
 
 interface Props {
   image: UploadedImageMetadata;
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export default function ResultCard({ image, onDelete }: Props) {
+  const { t } = useT();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeFormat, setActiveFormat] = useState<"direct" | "markdown" | "html" | "bbcode">("direct");
   const [showQr, setShowQr] = useState(false);
@@ -120,7 +122,7 @@ export default function ResultCard({ image, onDelete }: Props) {
                   <span>•</span>
                   <span className="text-brand-emerald font-semibold flex items-center gap-0.5">
                     <Percent className="w-3 h-3" />
-                    -{savingsPercent}% economizado
+                    {t("upload.savedPct", { pct: savingsPercent })}
                   </span>
                 </>
               )}
@@ -138,7 +140,7 @@ export default function ResultCard({ image, onDelete }: Props) {
                 ? "bg-brand-cyan/20 border-brand-cyan text-brand-cyan"
                 : "bg-dark-surface border-dark-border hover:bg-dark-hover text-dark-muted hover:text-dark-text"
             }`}
-            title="Exibir QR Code"
+            title={t("upload.qrTitle")}
           >
             <QrCode className="w-4 h-4" />
           </button>
@@ -148,7 +150,7 @@ export default function ResultCard({ image, onDelete }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-lg bg-dark-surface border border-dark-border hover:bg-dark-hover text-dark-muted hover:text-dark-text transition-colors"
-            title="Página de visualização detalhada"
+            title={t("upload.viewPage")}
           >
             <Eye className="w-4 h-4" />
           </a>
@@ -157,7 +159,7 @@ export default function ResultCard({ image, onDelete }: Props) {
             type="button"
             onClick={handleDownload}
             className="p-2 rounded-lg bg-dark-surface border border-dark-border hover:bg-dark-hover text-dark-muted hover:text-dark-text transition-colors"
-            title={`Baixar ${image.filename}`}
+            title={t("upload.downloadTitle", { name: image.filename })}
           >
             <Download className="w-4 h-4" />
           </button>
@@ -167,7 +169,7 @@ export default function ResultCard({ image, onDelete }: Props) {
               type="button"
               onClick={() => onDelete(image.id)}
               className="p-2 rounded-lg bg-dark-surface border border-dark-border hover:bg-brand-rose/20 hover:border-brand-rose/40 text-dark-muted hover:text-brand-rose transition-colors"
-              title="Excluir imagem"
+              title={t("upload.deleteImage")}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -183,16 +185,16 @@ export default function ResultCard({ image, onDelete }: Props) {
             <img src={qrDataUrl} alt="QR Code" className="w-24 h-24" />
           </div>
           <div className="flex flex-col gap-1 text-xs">
-            <span className="font-semibold text-dark-text">QR Code Direto</span>
+            <span className="font-semibold text-dark-text">{t("upload.qrDirect")}</span>
             <p className="text-dark-muted text-[11px]">
-              Compartilhe facilmente com dispositivos móveis.
+              {t("upload.qrShare")}
             </p>
             <a
               href={qrDataUrl}
               download={`qrcode-${image.id}.png`}
               className="mt-1 inline-flex items-center gap-1.5 text-brand-cyan hover:underline font-mono text-[11px]"
             >
-              <Download className="w-3 h-3" /> Baixar Imagem QR (.png)
+              <Download className="w-3 h-3" /> {t("upload.qrDownload")}
             </a>
           </div>
         </div>
@@ -210,7 +212,7 @@ export default function ResultCard({ image, onDelete }: Props) {
           }`}
         >
           <Globe className="w-3.5 h-3.5" />
-          Link Direto
+          {t("upload.pillDirect")}
         </button>
 
         <button
@@ -275,12 +277,12 @@ export default function ResultCard({ image, onDelete }: Props) {
           {copiedKey === activeFormat ? (
             <>
               <Check className="w-3.5 h-3.5" />
-              <span>Copiado!</span>
+              <span>{t("upload.copied")}</span>
             </>
           ) : (
             <>
               <Copy className="w-3.5 h-3.5 text-brand-emerald" />
-              <span>Copiar</span>
+              <span>{t("upload.copy")}</span>
             </>
           )}
         </button>

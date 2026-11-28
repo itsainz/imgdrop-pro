@@ -1,11 +1,13 @@
 import React from "react";
 import { ShieldCheck, Zap, Lock, Globe2 } from "lucide-react";
+import { useT } from "@/i18n/client";
 
 interface Props {
   onOpenFeedback?: () => void;
 }
 
 export default function Footer({ onOpenFeedback }: Props) {
+  const { t } = useT();
   const formats = ["PNG", "JPG", "WEBP", "GIF", "AVIF", "SVG", "BMP", "ICO"];
 
   return (
@@ -18,9 +20,9 @@ export default function Footer({ onOpenFeedback }: Props) {
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="font-semibold text-dark-text text-sm">CDN & URLs Diretas</h4>
+              <h4 className="font-semibold text-dark-text text-sm">{t("footer.cdnTitle")}</h4>
               <p className="text-dark-muted/80 mt-1">
-                Gere links permanentes e diretos para imagens sem páginas intermediárias cheias de anúncios.
+                {t("footer.cdnText")}
               </p>
             </div>
           </div>
@@ -30,9 +32,9 @@ export default function Footer({ onOpenFeedback }: Props) {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="font-semibold text-dark-text text-sm">Privacidade & Limpeza EXIF</h4>
+              <h4 className="font-semibold text-dark-text text-sm">{t("footer.privacyTitle")}</h4>
               <p className="text-dark-muted/80 mt-1">
-                Remoção automática de metadados sensíveis (câmera, lente, localização GPS) para proteger sua identidade.
+                {t("footer.privacyText")}
               </p>
             </div>
           </div>
@@ -42,9 +44,9 @@ export default function Footer({ onOpenFeedback }: Props) {
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="font-semibold text-dark-text text-sm">Autodestruição Programada</h4>
+              <h4 className="font-semibold text-dark-text text-sm">{t("footer.expiryTitle")}</h4>
               <p className="text-dark-muted/80 mt-1">
-                Configure expiração automática de 1h, 24h, 7d ou 30 dias se desejar compartilhamentos temporários.
+                {t("footer.expiryText")}
               </p>
             </div>
           </div>
@@ -54,7 +56,7 @@ export default function Footer({ onOpenFeedback }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-dark-dimmed text-[11px] font-medium uppercase tracking-wider">
-              Formatos Suportados:
+              {t("footer.formats")}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {formats.map((fmt) => (
@@ -76,7 +78,7 @@ export default function Footer({ onOpenFeedback }: Props) {
               className="hover:text-brand-emerald flex items-center gap-1 transition-colors"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse" />
-              <span>Status dos Sistemas</span>
+              <span>{t("footer.status")}</span>
             </a>
 
             {onOpenFeedback && (
@@ -85,12 +87,12 @@ export default function Footer({ onOpenFeedback }: Props) {
                 onClick={onOpenFeedback}
                 className="hover:text-brand-emerald transition-colors underline"
               >
-                Reportar Problema / Feedback
+                {t("footer.feedback")}
               </button>
             )}
 
-            <span>© {new Date().getFullYear()} ImgDrop Pro.</span>
-            <span className="text-brand-emerald font-medium">100% Livre de Anúncios</span>
+            <span>{t("footer.copyright", { year: new Date().getFullYear() })}</span>
+            <span className="text-brand-emerald font-medium">{t("footer.adFree")}</span>
           </div>
         </div>
       </div>

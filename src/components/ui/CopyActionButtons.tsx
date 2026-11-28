@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Copy, Check, QrCode, Code, Globe, Hash } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import QRCode from "qrcode";
+import { useT } from "@/i18n/client";
 
 interface Props {
   directUrl: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function CopyActionButtons({ directUrl, filename }: Props) {
+  const { t } = useT();
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [fullDirectUrl, setFullDirectUrl] = useState(directUrl);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
   const formats = [
     {
       id: "direct",
-      label: "Link Direto",
+      label: t("upload.pillDirect"),
       icon: Globe,
       value: fullDirectUrl,
     },
@@ -89,12 +91,12 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
                 {isCopied ? (
                   <>
                     <Check className="w-3 h-3" />
-                    Copiado!
+                    {t("upload.copied")}
                   </>
                 ) : (
                   <>
                     <Copy className="w-3 h-3" />
-                    Copiar
+                    {t("upload.copy")}
                   </>
                 )}
               </button>
@@ -119,7 +121,7 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
           className="flex items-center gap-1.5 text-xs text-brand-cyan hover:text-brand-cyan/80 font-medium py-1 transition-colors"
         >
           <QrCode className="w-4 h-4" />
-          <span>Gerar / Baixar QR Code</span>
+          <span>{t("misc.copyQrBtn")}</span>
         </button>
       </div>
 
@@ -129,7 +131,7 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
           <div className="bg-dark-card border border-dark-border rounded-2xl p-6 max-w-sm w-full flex flex-col items-center gap-4 animate-fade-in shadow-2xl">
             <h3 className="text-sm font-semibold text-dark-text flex items-center gap-2">
               <QrCode className="w-4 h-4 text-brand-cyan" />
-              QR Code da Imagem
+              {t("misc.copyQrTitle")}
             </h3>
 
             {qrCodeDataUrl ? (
@@ -139,12 +141,12 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
               </div>
             ) : (
               <div className="w-48 h-48 flex items-center justify-center text-xs text-dark-muted">
-                Gerando QR Code...
+                {t("misc.copyGen")}
               </div>
             )}
 
             <p className="text-center text-xs text-dark-muted">
-              Aponte a câmera do smartphone para abrir a imagem diretamente no navegador.
+              {t("misc.copyQrText")}
             </p>
 
             <div className="flex gap-2 w-full pt-2">
@@ -154,7 +156,7 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
                   download={`qrcode-${filename}.png`}
                   className="flex-1 text-center py-2 px-3 rounded-lg bg-brand-emerald hover:bg-brand-emeraldLight text-dark-bg font-semibold text-xs transition-colors"
                 >
-                  Baixar QR Code
+                  {t("misc.copyQrDownload")}
                 </a>
               )}
               <button
@@ -162,7 +164,7 @@ export default function CopyActionButtons({ directUrl, filename }: Props) {
                 onClick={() => setShowQrModal(false)}
                 className="px-4 py-2 rounded-lg bg-dark-surface border border-dark-border hover:bg-dark-hover text-dark-text text-xs font-medium transition-colors"
               >
-                Fechar
+                {t("misc.close")}
               </button>
             </div>
           </div>

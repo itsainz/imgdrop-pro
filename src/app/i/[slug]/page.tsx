@@ -5,22 +5,24 @@ import { getMetadataById } from "@/lib/storage";
 import { formatBytes, formatDate } from "@/lib/utils";
 import { ArrowLeft, Download, ExternalLink, Copy, Check, Clock, Maximize2, ShieldCheck, Sparkles } from "lucide-react";
 import CopyActionButtons from "@/components/ui/CopyActionButtons";
+import { getT } from "@/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const { t } = await getT();
   const image = getMetadataById(slug);
 
   if (!image) {
     return {
-      title: "Imagem não encontrada - ImgDrop Pro",
+      title: t("misc.viewNotFoundTitle"),
     };
   }
 
   return {
-    title: `${image.filename} (${image.width}x${image.height}) - ImgDrop Pro`,
-    description: `Hospedagem rápida de imagem: ${image.filename} - ${formatBytes(image.size)}`,
+    title: t("misc.viewTitle", { name: image.filename, width: image.width, height: image.height }),
+    description: t("misc.viewDesc", { name: image.filename, size: formatBytes(image.size) }),
     openGraph: {
       images: [image.url],
     },
@@ -37,6 +39,7 @@ export default async function ImageViewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { t } = await getT();
   const image = getMetadataById(slug);
 
   if (!image) {
@@ -52,7 +55,7 @@ export default async function ImageViewPage({
           className="flex items-center gap-2 text-dark-muted hover:text-dark-text transition-colors text-sm font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Voltar para o Início</span>
+          <span>{t("misc.viewBack")}</span>
         </Link>
 
         <div className="flex items-center gap-3">
@@ -63,7 +66,7 @@ export default async function ImageViewPage({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-dark-card border border-dark-border hover:border-dark-borderSubtle text-dark-text hover:bg-dark-hover transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-brand-cyan" />
-            <span>Abrir Arquivo Bruto</span>
+            <span>{t("misc.viewRaw")}</span>
           </a>
           <a
             href={image.url}
@@ -71,7 +74,7 @@ export default async function ImageViewPage({
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-emerald hover:bg-brand-emeraldLight text-dark-bg transition-colors shadow-sm"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Baixar</span>
+            <span>{t("misc.viewDownload")}</span>
           </a>
         </div>
       </header>
@@ -110,45 +113,45 @@ export default async function ImageViewPage({
           <div className="rounded-xl border border-dark-border/70 bg-dark-card/60 p-5 flex flex-col gap-4">
             <h2 className="text-sm font-semibold text-dark-text flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-brand-emerald" />
-              Detalhes do Arquivo
+              {t("misc.viewDetails")}
             </h2>
 
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between py-1.5 border-b border-dark-border/40">
-                <span className="text-dark-muted">Nome do Arquivo</span>
+                <span className="text-dark-muted">{t("misc.viewFilename")}</span>
                 <span className="text-dark-text font-medium truncate max-w-[180px]" title={image.filename}>
                   {image.filename}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-dark-border/40">
-                <span className="text-dark-muted">Dimensões</span>
+                <span className="text-dark-muted">{t("misc.viewDimensions")}</span>
                 <span className="text-dark-text font-mono font-medium">
                   {image.width} × {image.height} px
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-dark-border/40">
-                <span className="text-dark-muted">Tamanho Otimizado</span>
+                <span className="text-dark-muted">{t("misc.viewSize")}</span>
                 <span className="text-dark-text font-mono font-medium">
                   {formatBytes(image.size)}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-dark-border/40">
-                <span className="text-dark-muted">Formato MIME</span>
+                <span className="text-dark-muted">{t("misc.viewMime")}</span>
                 <span className="text-dark-text font-mono uppercase bg-dark-surface px-1.5 py-0.5 rounded text-[10px]">
                   {image.mimeType.replace("image/", "")}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-dark-border/40">
-                <span className="text-dark-muted">Data de Envio</span>
+                <span className="text-dark-muted">{t("misc.viewSent")}</span>
                 <span className="text-dark-text">{formatDate(image.createdAt)}</span>
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-dark-muted flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-brand-amber" />
-                  Expiração
+                  {t("misc.viewExpiry")}
                 </span>
                 <span className="text-dark-text font-medium">
-                  {image.expiresAt ? formatDate(image.expiresAt) : "Nunca (Permanente)"}
+                  {image.expiresAt ? formatDate(image.expiresAt) : t("misc.viewNever")}
                 </span>
               </div>
             </div>
@@ -158,10 +161,10 @@ export default async function ImageViewPage({
           <div className="lg:col-span-2 rounded-xl border border-dark-border/70 bg-dark-card/60 p-5 flex flex-col justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-dark-text mb-1">
-                Compartilhamento & Códigos de Inserção
+                {t("misc.viewShareTitle")}
               </h2>
               <p className="text-xs text-dark-muted">
-                Copie o link direto ou snippet pronto para fóruns, documentações ou sites.
+                {t("misc.viewShareText")}
               </p>
             </div>
 
