@@ -96,3 +96,44 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+// Verifies a Checkout Session server-side before the client can unlock PRO.
+// Without STRIPE_SECRET_KEY there is nothing to verify, so PRO is never granted.
+export async function GET(req: NextRequest) {
+  const sessionId = req.nextUrl.searchParams.get("session_id");
+
+  if (!sessionId) {
+    return NextResponse.json({ verified: false, error: "session_id ausente." }, { status: 400 });
+  }
+
+  const stripe = getStripeClient();
+
+  if (!stripe) {
+    return NextResponse.json(
+      { verified: false, error: "Stripe não configurado." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+    const paid =
+      session.payment_status === "paid" ||
+      session.payment_status === "no_payment_required" ||
+      session.status === "complete";
+
+    if (!paid) {
+      return NextResponse.json({ verified: false, error: "Pagamento não confirmado." }, { status: 402 });
+    }
+
+    return NextResponse.json({
+      verified: true,
+      plan: "pro",
+      billingCycle: session.metadata?.billingCycle || "monthly",
+      userId: session.client_reference_id || session.metadata?.userId || null,
+    });
+  } catch {
+    return NextResponse.json({ verified: false, error: "Sessão de checkout inválida." }, { status: 404 });
+  }
+}

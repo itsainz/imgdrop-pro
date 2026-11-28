@@ -16,6 +16,10 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { saveUserSession, mapSupabaseToUserAccount } from "@/lib/userStore";
 
+// Demo login only for local/preview builds. Set NEXT_PUBLIC_DEMO_MODE=true to enable it in a preview.
+const DEMO_MODE_ENABLED =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -335,7 +339,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
         {errorMessage && (
           <div className="p-3 rounded-xl bg-brand-rose/10 border border-brand-rose/30 text-xs text-brand-rose flex flex-col gap-2">
             <div>{errorMessage}</div>
-            {!isSupabaseConfigured && (
+            {DEMO_MODE_ENABLED && !isSupabaseConfigured && (
               <button
                 type="button"
                 onClick={handleDemoLogin}
@@ -421,7 +425,7 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: Props) {
           </form>
         )}
 
-        {!isSupabaseConfigured && (
+        {DEMO_MODE_ENABLED && !isSupabaseConfigured && (
           <button
             type="button"
             onClick={handleDemoLogin}

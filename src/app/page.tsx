@@ -43,12 +43,27 @@ export default function HomePage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("checkout") === "success") {
-        upgradeUserToPro();
-        syncSupabaseSession().then(() => {
-          setCurrentUser(getCurrentUser());
-        });
-        setShowProSuccessBanner(true);
-        window.history.replaceState({}, document.title, window.location.pathname);
+        const sessionId = params.get("session_id");
+        const cleanUrl = () =>
+          window.history.replaceState({}, document.title, window.location.pathname);
+
+        if (!sessionId) {
+          cleanUrl();
+        } else {
+          // Never trust the query string alone: the server verifies the Stripe session first.
+          fetch(`/api/checkout?session_id=${encodeURIComponent(sessionId)}`)
+            .then((res) => res.json())
+            .then(async (data) => {
+              if (data?.verified) {
+                upgradeUserToPro();
+                await syncSupabaseSession();
+                setCurrentUser(getCurrentUser());
+                setShowProSuccessBanner(true);
+              }
+              cleanUrl();
+            })
+            .catch(() => cleanUrl());
+        }
       }
     }
 
@@ -369,7 +384,7 @@ export default function HomePage() {
                       Parabéns! Sua conta agora é ImgDrop PRO!
                     </h4>
                     <p className="text-xs text-dark-muted">
-                      Uploads de até 50MB liberados, links permanentes sem expiração e acesso prioritário à API com cURL.
+                      Imagens de até 32 MB e links permanentes sem expiração liberados.
                     </p>
                   </div>
                 </div>

@@ -125,7 +125,7 @@ export default function UserProfileModal({
                 Faça Upgrade para o PRO
               </h4>
               <p className="text-[11px] text-dark-muted mt-0.5">
-                Até 50MB por foto, domínio próprio e sem expiração.
+                Imagens de até 32 MB e links sem expiração.
               </p>
             </div>
             <button
@@ -150,7 +150,7 @@ export default function UserProfileModal({
                 Assinatura PRO Ativa
               </h4>
               <p className="text-[11px] text-dark-muted mt-0.5">
-                Uploads de até 50MB liberados e armazenamento vitalício.
+                Imagens de até 32 MB e armazenamento vitalício.
               </p>
             </div>
             <button

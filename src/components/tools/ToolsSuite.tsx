@@ -365,7 +365,7 @@ export default function ToolsSuite() {
                 Selecione uma imagem para comprimir
               </span>
               <span className="text-xs text-dark-muted">
-                JPG, PNG, WebP, AVIF até 50MB • Processamento instantâneo
+                JPG, PNG, WebP, AVIF • Processamento instantâneo no navegador
               </span>
             </label>
           ) : (

@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { upgradeUserToPro, getCurrentUser } from "@/lib/userStore";
 
+// Demo mode only exists for local/preview builds without real keys.
+// Set NEXT_PUBLIC_DEMO_MODE=true to force it on for a preview deployment.
+const DEMO_MODE_ENABLED =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -111,7 +116,7 @@ export default function PricingModal({
             Desbloqueie Todo o Poder de Hospedagem
           </h2>
           <p className="text-xs sm:text-sm text-dark-muted mt-1.5 max-w-md">
-            Hospedagem permanente sem limites de expiração, arquivos de até 50MB e domínio próprio para criadores e empresas.
+            Hospedagem permanente sem limites de expiração, imagens de até 32 MB e ferramentas de conversão para criadores e empresas.
           </p>
 
           {/* Billing Switcher */}
@@ -170,11 +175,9 @@ export default function PricingModal({
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
                   <span>Limpeza automática de EXIF</span>
                 </li>
-                <li className="flex items-center gap-2 text-dark-dimmed line-through">
-                  <span>Domínio personalizado</span>
-                </li>
-                <li className="flex items-center gap-2 text-dark-dimmed line-through">
-                  <span>Proteção por senha nos links</span>
+                <li className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
+                  <span>Ferramentas de compressão e conversão</span>
                 </li>
               </ul>
             </div>
@@ -208,7 +211,7 @@ export default function PricingModal({
               <ul className="mt-4 space-y-2 text-xs text-dark-text">
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Até 50MB por imagem (4K e RAW)</span>
+                  <span>Imagens de até 32 MB, em resolução 4K</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
@@ -216,15 +219,11 @@ export default function PricingModal({
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Domínio personalizado (i.seusite.com)</span>
+                  <span>Links diretos sem expiração</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium">
                   <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>Links protegidos por senha</span>
-                </li>
-                <li className="flex items-center gap-2 font-medium">
-                  <Check className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
-                  <span>API com 50.000 chamadas/mês</span>
+                  <span>Ferramentas de compressão e conversão</span>
                 </li>
               </ul>
             </div>
@@ -283,7 +282,7 @@ export default function PricingModal({
               </button>
 
               {/* Dev mode simulation button if Stripe keys not yet entered */}
-              {showDevFallback && (
+              {DEMO_MODE_ENABLED && showDevFallback && (
                 <button
                   type="button"
                   onClick={handleSimulatedUpgrade}
