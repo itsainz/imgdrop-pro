@@ -263,22 +263,26 @@ export async function getMetadataByIdDurable(id: string): Promise<UploadedImageM
 }
 
 async function lookupMetadataDurable(id: string): Promise<UploadedImageMetadata | null> {
-  const local = getMetadataById(id);
-  if (local) return local;
-  if (getActiveStorageProvider() !== "vercel-blob" || !/^[\w-]+$/.test(id)) return null;
+  if (getActiveStorageProvider() !== "vercel-blob") return getMetadataById(id);
+  // On Blob the sidecar is the source of truth: a warm instance may still hold a copy
+  // of an image that was deleted elsewhere.
+  if (!/^[\w-]+$/.test(id)) return null;
   try {
     const pathname = `${META_PREFIX}${id}.json`;
     const { blobs } = await vercelBlobList({ prefix: pathname, limit: 1, token: getBlobToken() });
     const hit = blobs.find((b) => b.pathname === pathname);
-    if (!hit) return null;
+    if (!hit) {
+      memoryStore.delete(id);
+      return null;
+    }
     const res = await fetch(hit.url, { cache: "no-store" });
     if (!res.ok) return null;
     const meta = (await res.json()) as UploadedImageMetadata;
     memoryStore.set(id, meta);
     return meta;
   } catch (err: any) {
-    console.warn("Metadata sidecar lookup failed:", err?.message);
-    return null;
+    console.warn("Metadata sidecar lookup failed, using local copy:", err?.message);
+    return getMetadataById(id);
   }
 }
 
