@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const expiresAt = calculateExpirationDate(expiration as ExpirationOption);
     const ext = filename?.split(".").pop() || "png";
 
-    const saved = registerDirectBlobUpload({
+    const saved = await registerDirectBlobUpload({
       id,
       filename: filename || "imagem",
       storedFilename: `${id}.${ext}`,

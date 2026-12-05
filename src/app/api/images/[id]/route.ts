@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getMetadataById, deleteImage, cleanExpiredImages } from "@/lib/storage";
+import { getMetadataByIdDurable, deleteImage, cleanExpiredImages } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export async function GET(
   try {
     cleanExpiredImages();
     const { id } = await params;
-    const meta = getMetadataById(id);
+    const meta = await getMetadataByIdDurable(id);
 
     if (!meta) {
       return NextResponse.json(

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getMetadataById } from "@/lib/storage";
+import { getMetadataByIdDurable } from "@/lib/storage";
 import { formatBytes, formatDate } from "@/lib/utils";
 import { ArrowLeft, Download, ExternalLink, Copy, Check, Clock, Maximize2, ShieldCheck, Sparkles } from "lucide-react";
 import CopyActionButtons from "@/components/ui/CopyActionButtons";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { t } = await getT();
-  const image = getMetadataById(slug);
+  const image = await getMetadataByIdDurable(slug);
 
   if (!image) {
     return {
@@ -40,7 +40,7 @@ export default async function ImageViewPage({
 }) {
   const { slug } = await params;
   const { t } = await getT();
-  const image = getMetadataById(slug);
+  const image = await getMetadataByIdDurable(slug);
 
   if (!image) {
     notFound();

@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { UploadedImageMetadata } from "@/types";
-import { put as vercelBlobPut, del as vercelBlobDel } from "@vercel/blob";
+import { put as vercelBlobPut, del as vercelBlobDel, list as vercelBlobList } from "@vercel/blob";
 import {
   S3Client,
   PutObjectCommand,
@@ -208,13 +208,14 @@ export async function saveUploadedFile(
   const all = getAllMetadata();
   const updated = [record, ...all.filter((x) => x.id !== id)];
   saveAllMetadata(updated);
+  await persistMetaToBlob(record);
 
   return record;
 }
 
-export function registerDirectBlobUpload(
+export async function registerDirectBlobUpload(
   meta: Omit<UploadedImageMetadata, "viewUrl" | "storageProvider">
-): UploadedImageMetadata {
+): Promise<UploadedImageMetadata> {
   const record: UploadedImageMetadata = {
     ...meta,
     viewUrl: `/i/${meta.id}`,
@@ -226,8 +227,48 @@ export function registerDirectBlobUpload(
   const all = getAllMetadata();
   const updated = [record, ...all.filter((x) => x.id !== record.id)];
   saveAllMetadata(updated);
+  await persistMetaToBlob(record);
 
   return record;
+}
+
+// Vercel serverless functions do not share /tmp or memory, so metadata saved by one
+// function is invisible to another (e.g. /i/[slug] 404). On Vercel Blob we also keep
+// a per-id JSON sidecar, and fall back to it when the local copy is missing.
+const META_PREFIX = "meta/";
+
+async function persistMetaToBlob(record: UploadedImageMetadata): Promise<void> {
+  if (getActiveStorageProvider() !== "vercel-blob") return;
+  try {
+    await vercelBlobPut(`${META_PREFIX}${record.id}.json`, JSON.stringify(record), {
+      access: "public",
+      token: getBlobToken(),
+      contentType: "application/json",
+      addRandomSuffix: false,
+    });
+  } catch (err: any) {
+    console.warn("Could not persist metadata sidecar:", err?.message);
+  }
+}
+
+export async function getMetadataByIdDurable(id: string): Promise<UploadedImageMetadata | null> {
+  const local = getMetadataById(id);
+  if (local) return local;
+  if (getActiveStorageProvider() !== "vercel-blob" || !/^[\w-]+$/.test(id)) return null;
+  try {
+    const pathname = `${META_PREFIX}${id}.json`;
+    const { blobs } = await vercelBlobList({ prefix: pathname, limit: 1, token: getBlobToken() });
+    const hit = blobs.find((b) => b.pathname === pathname);
+    if (!hit) return null;
+    const res = await fetch(hit.url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const meta = (await res.json()) as UploadedImageMetadata;
+    memoryStore.set(id, meta);
+    return meta;
+  } catch (err: any) {
+    console.warn("Metadata sidecar lookup failed:", err?.message);
+    return null;
+  }
 }
 
 export async function deleteImage(id: string, deleteToken?: string): Promise<boolean> {
