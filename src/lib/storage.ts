@@ -157,7 +157,7 @@ export async function saveUploadedFile(
         access: "public",
         ...(token ? { token } : {}),
         contentType: metaPartial.mimeType,
-        addRandomSuffix: false,
+        addRandomSuffix: true,
       });
       directUrl = blob.url;
     } catch (blobErr: any) {

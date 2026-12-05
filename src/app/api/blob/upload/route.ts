@@ -66,6 +66,8 @@ export async function POST(request: Request): Promise<NextResponse> {
             "image/bmp",
           ],
           maximumSizeInBytes: 32 * 1024 * 1024, // 32MB (same as /api/upload)
+          // Random suffix avoids "blob already exists" when the same file is uploaded twice
+          addRandomSuffix: true,
           tokenPayload: JSON.stringify({ pathname }),
         };
       },
