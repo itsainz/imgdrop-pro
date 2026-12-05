@@ -271,8 +271,22 @@ export async function getMetadataByIdDurable(id: string): Promise<UploadedImageM
   }
 }
 
+// Removes the metadata sidecar so /i/<id> returns 404 once the image is deleted.
+async function deleteMetaSidecar(id: string): Promise<void> {
+  if (getActiveStorageProvider() !== "vercel-blob") return;
+  try {
+    const token = getBlobToken();
+    const pathname = `${META_PREFIX}${id}.json`;
+    const { blobs } = await vercelBlobList({ prefix: pathname, limit: 1, token });
+    const hit = blobs.find((b) => b.pathname === pathname);
+    if (hit) await vercelBlobDel(hit.url, ...(token ? [{ token }] : []));
+  } catch (err) {
+    console.error("Error deleting metadata sidecar:", err);
+  }
+}
+
 export async function deleteImage(id: string, deleteToken?: string): Promise<boolean> {
-  const item = getMetadataById(id);
+  const item = await getMetadataByIdDurable(id);
   if (!item) return false;
 
   if (deleteToken && item.deleteToken !== deleteToken) {
@@ -301,6 +315,7 @@ export async function deleteImage(id: string, deleteToken?: string): Promise<boo
     }
   }
 
+  await deleteMetaSidecar(id);
   memoryStore.delete(id);
   const all = getAllMetadata();
   saveAllMetadata(all.filter((x) => x.id !== id));
