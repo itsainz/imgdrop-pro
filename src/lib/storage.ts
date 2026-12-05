@@ -251,7 +251,18 @@ async function persistMetaToBlob(record: UploadedImageMetadata): Promise<void> {
   }
 }
 
+function isExpired(meta: UploadedImageMetadata): boolean {
+  return !!meta.expiresAt && new Date(meta.expiresAt).getTime() <= Date.now();
+}
+
+// Expired images are not served, even before the cleanup job removes them.
 export async function getMetadataByIdDurable(id: string): Promise<UploadedImageMetadata | null> {
+  const meta = await lookupMetadataDurable(id);
+  if (!meta || isExpired(meta)) return null;
+  return meta;
+}
+
+async function lookupMetadataDurable(id: string): Promise<UploadedImageMetadata | null> {
   const local = getMetadataById(id);
   if (local) return local;
   if (getActiveStorageProvider() !== "vercel-blob" || !/^[\w-]+$/.test(id)) return null;
@@ -336,4 +347,40 @@ export function cleanExpiredImages(): { cleanedCount: number } {
   }
 
   return { cleanedCount };
+}
+
+// Removes expired images and their sidecars from Vercel Blob (scans meta/ prefix).
+export async function cleanExpiredBlobSidecars(): Promise<{ cleanedCount: number }> {
+  if (getActiveStorageProvider() !== "vercel-blob") return { cleanedCount: 0 };
+  const token = getBlobToken();
+  const tokenOpt = token ? [{ token }] : [];
+  const now = Date.now();
+  let cleanedCount = 0;
+  let cursor: string | undefined;
+  do {
+    const page = await vercelBlobList({ prefix: META_PREFIX, limit: 500, cursor, token });
+    for (const b of page.blobs) {
+      try {
+        const res = await fetch(b.url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const meta = (await res.json()) as UploadedImageMetadata;
+        if (!meta.expiresAt || new Date(meta.expiresAt).getTime() > now) continue;
+        if (meta.url?.startsWith("http")) await vercelBlobDel(meta.url, ...tokenOpt);
+        await vercelBlobDel(b.url, ...tokenOpt);
+        memoryStore.delete(meta.id);
+        cleanedCount++;
+      } catch (err) {
+        console.error("Blob cleanup failed for", b.pathname, err);
+      }
+    }
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return { cleanedCount };
+}
+
+// Full cleanup: local/disk entries plus Blob sidecars. Used by /api/cleanup (cron).
+export async function runCleanup(): Promise<{ cleanedCount: number }> {
+  const local = cleanExpiredImages();
+  const blob = await cleanExpiredBlobSidecars();
+  return { cleanedCount: local.cleanedCount + blob.cleanedCount };
 }
